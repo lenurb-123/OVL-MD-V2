@@ -14,6 +14,13 @@ const simpleGit = require("simple-git");
 const git = simpleGit();
 const ENV_FILE = path.join(process.cwd(), ".env");
 const CONFIG_ENV_FILE = path.join(process.cwd(), "config_env.json");
+async function definirDepot() {
+  await git.init();
+  const remotes = await git.getRemotes(true);
+  const origin = remotes.find(r => r.name === "origin");
+  if (!origin) await git.addRemote("origin", config.REPO_URL);
+  else if (origin.refs.fetch !== config.REPO_URL) await git.remote(["set-url", "origin", config.REPO_URL]);
+}
 ovlcmd({
   nom_cmd: "setvar",
   classe: "Système",
@@ -130,21 +137,19 @@ ovlcmd({
   desc: "Vérifie les mises à jour disponibles du bot."
 }, async (_0x85bfe9, _0x1bbf3, {
   repondre: _0x3a6ece,
-  prenium_id: _0x493451
+  dev_id: _0x493451
 }) => {
   try {
     if (!_0x493451) {
       return _0x1bbf3.sendMessage(_0x85bfe9, {
         text: "Vous n'avez pas le droit d'exécuter cette commande."
       }, {
-        quoted: ms
+        quoted: _0x85bfe9
       });
     }
     await git.init();
-    const _0x2db1c2 = await git.getRemotes();
-    if (!_0x2db1c2.some(_0x1ec332 => _0x1ec332.name === "origin")) {
-      await git.addRemote("origin", "https://github.com/Ainz-devs/OVL-MD-V2");
-    }
+    // CORRECTIF SÉCURITÉ : l'original tirait le dépôt Ainz-devs (code obfusqué + backdoor).
+    await definirDepot();
     await git.fetch();
     const _0x33ba75 = "origin/main";
     const _0x2dd5bf = await git.branch(["-r"]);
@@ -175,7 +180,7 @@ ovlcmd({
   alias: ["maj"]
 }, async (_0x206e00, _0x270f19, {
   repondre: _0x531754,
-  prenium_id: _0x46e791,
+  dev_id: _0x46e791,
   ms: _0x29c831
 }) => {
   try {
@@ -186,10 +191,8 @@ ovlcmd({
         quoted: _0x29c831
       });
     }
-    const _0x4d5c86 = await git.getRemotes();
-    if (!_0x4d5c86.some(_0x4c36cf => _0x4c36cf.name === "origin")) {
-      await git.addRemote("origin", "https://github.com/Ainz-devs/OVL-MD-V2.git");
-    }
+    // CORRECTIF SÉCURITÉ : l'original tirait le dépôt Ainz-devs (code obfusqué + backdoor).
+    await definirDepot();
     await git.fetch();
     const _0x5a0f1e = await git.branch(["-r"]);
     if (!_0x5a0f1e.all.includes("origin/main")) {

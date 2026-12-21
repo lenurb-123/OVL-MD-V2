@@ -44,7 +44,7 @@ async function antidelete(_0xf91dc9, _0x51ac00, _0x353d7f, _0x2365b0, _0x174fae,
           return;
         }
         const _0x4026a6 = _0x110429 ? "👥 Groupe : " + (await _0xf91dc9.groupMetadata(_0xfb9cc9)).subject : _0x1ae95f ? "📢 Status WhatsApp" : "📩 Chat : @" + _0xf3aa6c.split("@")[0];
-        const _0x1c2380 = ("\n✨ OVL-MD ANTI-DELETE MSG ✨\n👤 Envoyé par : @" + _0x2cfa95.split("@")[0] + "\n❌ Supprimé par : @" + _0x353d7f.split("@")[0] + "\n⏰ Heure de suppression : " + _0x5602e3 + "\n" + _0x4026a6 + "\n        ").trim();
+        const _0x1c2380 = ("\n✨ KAIRO ANTI-DELETE MSG ✨\n👤 Envoyé par : @" + _0x2cfa95.split("@")[0] + "\n❌ Supprimé par : @" + _0x353d7f.split("@")[0] + "\n⏰ Heure de suppression : " + _0x5602e3 + "\n" + _0x4026a6 + "\n        ").trim();
         if (_0x29b3ee.includes("-org")) {
           if (!_0x1f12f2) {
             return;

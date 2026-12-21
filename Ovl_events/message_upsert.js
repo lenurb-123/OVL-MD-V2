@@ -33,7 +33,7 @@ const {
   getContentType
 } = require("@whiskeysockets/baileys");
 const evt = require("../lib/ovlcmd");
-const { stats, compterCommande } = require("../lib/stats");
+const { compterMessage, compterCommande } = require("../lib/stats");
 const config = require("../set");
 const {
   get_stick_cmd
@@ -92,7 +92,7 @@ async function message_upsert(_0x25bbcb, _0x4802aa) {
       return;
     }
     addMessage(_0x315eed.key.id, _0x315eed);
-    stats.messages++;
+    compterMessage();
     const _0x199a38 = getContentType(_0x315eed.message);
     const _0x26c11c = {
       conversation: _0x315eed.message.conversation,

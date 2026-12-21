@@ -159,7 +159,7 @@ ovlcmd({
     return await _0x5d050a("Utilisation :\n" + (_0x168b61 + "fancy <ID> <texte> — Appliquer un style au texte\n") + (_0x168b61 + "fancy list [nom] — Lister les styles disponibles (optionnel : filtrer par nom)\n\n") + ("Exemple : " + _0x168b61 + "fancy 3 Hello World\n") + ("Exemple pour la liste : " + _0x168b61 + "fancy list ovl\n\n"));
   }
   if (_0x2182e7[0].toLowerCase() === "list") {
-    const _0x5ed1ea = _0x2182e7[1] || "OVL-MD-V2";
+    const _0x5ed1ea = _0x2182e7[1] || "KAIRO";
     return await _0x5d050a(fancy.list(_0x5ed1ea, fancy));
   }
   const _0x4fcd48 = parseInt(_0x2182e7[0], 10);

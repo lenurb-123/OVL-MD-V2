@@ -37,11 +37,7 @@ function stylize(_0x19c5e9) {
 }
 const contextInfo = {
   forwardingScore: 1,
-  isForwarded: true,
-  forwardedNewsletterMessageInfo: {
-    newsletterJid: "120363371282577847@newsletter",
-    newsletterName: "ᴏᴠʟ-ᴍᴅ-ᴠ𝟸"
-  }
+  isForwarded: true
 };
 ovlcmd({
   nom_cmd: "test",
@@ -66,7 +62,7 @@ ovlcmd({
         mention: "1"
       }
     });
-    const _0x262baa = "🌐 Bienvenue sur *OVL-MD-V2*, votre bot WhatsApp multi-device.\n🔍 Tapez *" + config.PREFIXE + "allmenu* pour voir toutes les commandes disponibles.\n> ©2025 OVL-MD-V2 By *AINZ*";
+    const _0x262baa = "🌐 Bienvenue sur *KAIRO*, votre bot WhatsApp multi-device.\n🔍 Tapez *" + config.PREFIXE + "allmenu* pour voir toutes les commandes disponibles.\n> ©2025 KAIRO By *AINZ*";
     let _0x3b0c71;
     if (_0x18484b.mention.startsWith("[")) {
       const _0x47cab5 = JSON.parse(_0x18484b.mention);
@@ -103,7 +99,7 @@ ovlcmd({
     }
   } catch (_0x316e74) {
     console.error("Erreur dans test:", _0x316e74);
-    const _0x28328c = "🌐 Bienvenue sur *OVL-MD-V2*, votre bot WhatsApp multi-device.\n🔍 Tapez *" + config.PREFIXE + "menu* pour voir toutes les commandes disponibles.\n> ©2025 OVL-MD-V2 By *AINZ*";
+    const _0x28328c = "🌐 Bienvenue sur *KAIRO*, votre bot WhatsApp multi-device.\n🔍 Tapez *" + config.PREFIXE + "menu* pour voir toutes les commandes disponibles.\n> ©2025 KAIRO By *AINZ*";
     await _0x151f92.sendMessage(_0x29049f, {
       text: stylize(_0x28328c)
     }, {
@@ -359,7 +355,7 @@ ovlcmd({
         _0x4e58a0 += "├ ߷ " + (_0x2f1cd2 + 1) + " • " + _0x3d0405 + "\n";
       });
       _0x4e58a0 += "╰───────────────────╯\n";
-      _0x4e58a0 += "\n💡 Tape *" + config.PREFIXE + "menu <numéro>* ou *" + config.PREFIXE + "menu <nom>* pour voir les commandes d'une catégorie.\n💡 Tape *" + config.PREFIXE + "allmenu* pour voir la liste de toutes les commandes disponibles.\n📌 Exemples :\n• *" + config.PREFIXE + "menu 1*\n• *" + config.PREFIXE + "menu outils*\n\n> ©2025 OVL-MD-V2 By *AINZ*";
+      _0x4e58a0 += "\n💡 Tape *" + config.PREFIXE + "menu <numéro>* ou *" + config.PREFIXE + "menu <nom>* pour voir les commandes d'une catégorie.\n💡 Tape *" + config.PREFIXE + "allmenu* pour voir la liste de toutes les commandes disponibles.\n📌 Exemples :\n• *" + config.PREFIXE + "menu 1*\n• *" + config.PREFIXE + "menu outils*\n\n> ©2025 KAIRO By *AINZ*";
     } else if (_0x244a83[0].toLowerCase() === "allmenu") {
       _0x4e58a0 += "╭──⟪ Toutes les commandes ⟫──╮\n";
       _0x48b7d4.forEach(_0x19f2c8 => {
@@ -513,7 +509,7 @@ ovlcmd({
       });
       _0x147a08 += "╰──────────────────╯\n\n";
     }
-    _0x147a08 += "> ©2025 OVL-MD-V2 By *AINZ*";
+    _0x147a08 += "> ©2025 KAIRO By *AINZ*";
     const [_0x45701e] = await WA_CONF.findOrCreate({
       where: {
         id: "1"
@@ -712,7 +708,7 @@ ovlcmd({
 }, async (_0x548fc6, _0x55d944, _0x5df7df) => {
   const _0x1bd461 = Date.now();
   const _0x4f2059 = await _0x55d944.sendMessage(_0x548fc6, {
-    text: "*OVL-MD-V2 Ping...*"
+    text: "*KAIRO Ping...*"
   }, {
     quoted: _0x5df7df.ms
   });
@@ -876,7 +872,7 @@ ovlcmd({
   }).join(", ");
   const _0x12e614 = (100 - _0x3e4d50[0] * 100 / _0x24d268.length).toFixed(2);
   await _0x1e8e98.sendMessage(_0x22c8b0, {
-    text: "🖥️ *ÉTAT DU SYSTÈME*\n\n" + ("⚡ *Vitesse du serveur*: " + _0x12e614 + " %\n") + ("🖧 *Charge Moyenne*: " + _0x3e4d50.map(_0x37eba0 => _0x37eba0.toFixed(2)).join(", ") + "\n") + ("⏳ *Uptime*: " + _0x1b5ca9.trim() + "\n") + ("💻 *Plateforme*: " + _0x3bbea3 + "\n") + ("🔧 *Architecture*: " + _0x1dd2e3 + "\n") + ("🖧 *Processeur*: " + _0x24d268.length + " Cœur(s) (" + _0x22f987 + ")\n") + ("💾 *Mémoire Totale*: " + _0x218147 + " GB\n") + ("🆓 *Mémoire Libre*: " + _0x1676a9 + " GB\n") + ("🌐 *Nom de l'Hôte*: " + _0x2317ec + "\n") + ("🎉 *Version*: OVL-MD " + pkg.version)
+    text: "🖥️ *ÉTAT DU SYSTÈME*\n\n" + ("⚡ *Vitesse du serveur*: " + _0x12e614 + " %\n") + ("🖧 *Charge Moyenne*: " + _0x3e4d50.map(_0x37eba0 => _0x37eba0.toFixed(2)).join(", ") + "\n") + ("⏳ *Uptime*: " + _0x1b5ca9.trim() + "\n") + ("💻 *Plateforme*: " + _0x3bbea3 + "\n") + ("🔧 *Architecture*: " + _0x1dd2e3 + "\n") + ("🖧 *Processeur*: " + _0x24d268.length + " Cœur(s) (" + _0x22f987 + ")\n") + ("💾 *Mémoire Totale*: " + _0x218147 + " GB\n") + ("🆓 *Mémoire Libre*: " + _0x1676a9 + " GB\n") + ("🌐 *Nom de l'Hôte*: " + _0x2317ec + "\n") + ("🎉 *Version*: KAIRO " + pkg.version)
   }, {
     quoted: _0xf6869.ms
   });
@@ -1174,8 +1170,11 @@ ovlcmd({
     auteur_Message: _0x3d0bd0,
     ms: _0x3d9dae
   } = _0x2a200e;
-  const _0x13eafb = ["https://chat.whatsapp.com/HzhikAmOuYhFXGLmcyMo62", "https://chat.whatsapp.com/BP1oOMh0QvR7H3vvO9bRYK"];
-  const _0x2ce08e = "📩 *OVL-MD SUPPORT*\nVoici les liens pour rejoindre les groupes de support:\n\n" + _0x13eafb.map(_0x5d5df7 => "🔗 " + _0x5d5df7).join("\n\n");
+  const _0x13eafb = config.SUPPORT_LINKS;
+  if (!_0x13eafb.length) {
+    return _0x298fed("Aucun groupe de support configuré (variable SUPPORT_LINKS).");
+  }
+  const _0x2ce08e = "📩 *KAIRO SUPPORT*\nVoici les liens pour rejoindre les groupes de support:\n\n" + _0x13eafb.map(_0x5d5df7 => "🔗 " + _0x5d5df7).join("\n\n");
   if (_0xd0826c) {
     await _0x298fed("📩 Les liens d'invitation ont été envoyés en message privé.");
     await _0x460198.sendMessage(_0x3d0bd0, {
@@ -1201,16 +1200,16 @@ ovlcmd({
   ms: _0x108a39,
   repondre: _0x51018f
 }) => {
-  const _0x4d4142 = "https://github.com/Ainz-devs/OVL-MD-V2";
+  const _0x4d4142 = config.REPO_URL;
   let _0x56a3f9;
   try {
     const {
       data: _0x3f9927
-    } = await axios.get("https://api.github.com/repos/Ainz-devs/OVL-MD-V2");
-    _0x56a3f9 = "\n╭───⟪ 📦 OVL-MD-V2 ⟫───╮\n│ ⇨ ⭐ Stars       : " + _0x3f9927.stargazers_count + "\n│ ⇨ 🍴 Forks       : " + _0x3f9927.forks_count + "\n│ ⇨ 🔄 Dernière MAJ : " + new Date(_0x3f9927.pushed_at).toLocaleDateString("fr-FR") + "\n│ ⇨ 🔗 Repo        : " + _0x3f9927.html_url + "\n╰───────────────────╯\n> ©2025 ᴏᴠʟ-ᴍᴅ-ᴠ2 ʙʏ *ᴀɪɴᴢ*";
+    } = await axios.get(config.REPO_URL.replace("https://github.com/", "https://api.github.com/repos/"));
+    _0x56a3f9 = "\n╭───⟪ 📦 KAIRO ⟫───╮\n│ ⇨ ⭐ Stars       : " + _0x3f9927.stargazers_count + "\n│ ⇨ 🍴 Forks       : " + _0x3f9927.forks_count + "\n│ ⇨ 🔄 Dernière MAJ : " + new Date(_0x3f9927.pushed_at).toLocaleDateString("fr-FR") + "\n│ ⇨ 🔗 Repo        : " + _0x3f9927.html_url + "\n╰───────────────────╯\n> ©2025 ᴋᴀɪʀᴏ";
   } catch (_0x52514d) {
     console.error("Erreur récupération API :", _0x52514d);
-    _0x56a3f9 = "\n╭───⟪ 📦 OVL-MD-V2 ⟫───╮\n│ 🔗 Repo : " + _0x4d4142 + "\n╰───────────────────╯\n> ©2025 ᴏᴠʟ-ᴍᴅ-ᴠ2 ʙʏ *ᴀɪɴᴢ*";
+    _0x56a3f9 = "\n╭───⟪ 📦 KAIRO ⟫───╮\n│ 🔗 Repo : " + _0x4d4142 + "\n╰───────────────────╯\n> ©2025 ᴋᴀɪʀᴏ";
   }
   try {
     await _0x1ba3d4.sendMessage(_0x11853e, {

@@ -21,10 +21,14 @@ module.exports = {
   // "local" (par défaut) = connexion par code d'appairage, session stockée chez vous.
   // "Ovl-MD_xxx_SESSION-ID" = ancienne méthode via le serveur tiers ovl-web.koyeb.app.
   SESSION_ID: process.env.SESSION_ID || "local",
-  STICKER_PACK_NAME: process.env.STICKER_PACK_NAME || "OVL-MD-V2",
-  STICKER_AUTHOR_NAME: process.env.STICKER_AUTHOR_NAME || "OVL",
+  STICKER_PACK_NAME: process.env.STICKER_PACK_NAME || "KAIRO",
+  STICKER_AUTHOR_NAME: process.env.STICKER_AUTHOR_NAME || "KAIRO",
   DATABASE: process.env.DATABASE,
-  NOM_BOT: process.env.NOM_BOT || "OVL-MD BOT V2",
+  NOM_BOT: process.env.NOM_BOT || "KAIRO",
+  // Liens des groupes de support (commande .support), séparés par des virgules
+  SUPPORT_LINKS: String(process.env.SUPPORT_LINKS || "").split(",").map(s => s.trim()).filter(Boolean),
+  // Dépôt utilisé par .update / .checkupdate
+  REPO_URL: process.env.REPO_URL || "https://github.com/lenurb-123/KAIRO",
 
   // --- Sécurité ---
   // Active les préfixes "$" (shell) et ">" (eval JS) pour le propriétaire principal uniquement.

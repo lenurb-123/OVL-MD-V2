@@ -1,7 +1,8 @@
-<h1 align="center">OVL-MD-V2 (édition corrigée)</h1>
+<p align="center"><img src="public/app/icons/icon-192.png" width="96" alt="KAIRO"></p>
+<h1 align="center">KAIRO</h1>
 
 <p align="center">Bot WhatsApp multi-appareil basé sur <a href="https://github.com/WhiskeySockets/Baileys">Baileys</a>.<br>
-Fork désobfusqué et sécurisé de <a href="https://github.com/Ainz-devs/OVL-MD-V2">Ainz-devs/OVL-MD-V2</a> (licence MIT).</p>
+Bot WhatsApp sécurisé + application mobile <b>KAIRO Control</b>.<br>Fork désobfusqué, sécurisé et renommé de <a href="https://github.com/Ainz-devs/OVL-MD-V2">Ainz-devs/OVL-MD-V2</a> (licence MIT).</p>
 
 ---
 
@@ -22,6 +23,7 @@ L'ensemble du code d'origine était **obfusqué**. Il a été désobfusqué puis
 | 9 | 🟡 Moyenne | Après 3 coupures réseau, le bot arrêtait de se reconnecter, sans le signaler. | Backoff exponentiel illimité (5 s → 5 min). |
 | 10 | 🟡 Moyenne | Auto-ping toutes les 30 s pour empêcher la mise en veille : contraire aux conditions de plusieurs hébergeurs gratuits, et cause probable de suspension. | Désactivé par défaut (`SELF_PING`). |
 | 11 | 🟢 Faible | Le Dockerfile clonait le dépôt d'origine au lieu de votre code. | `COPY . .` + healthcheck. |
+| 13 | 🔴 Critique | `.update` réinstallait le dépôt d'origine (`git reset --hard` sur Ainz-devs), donc **la backdoor revenait** à chaque mise à jour. | `.update` tire désormais `REPO_URL` (votre dépôt), réservé au propriétaire. |
 | 12 | 🟢 Faible | Bug `ms_org is not defined` dans `ban`, `deban`, `bangroup`, `debangroup`. | Corrigé. |
 | — | ➕ | Pas de limite anti-flood. | Limite de commandes par utilisateur (`CMD_RATE_LIMIT`, 15/min par défaut). |
 | — | ➕ | Session perdue à chaque redéploiement sur un hébergeur sans disque. | Sauvegarde automatique de la session dans PostgreSQL (`DATABASE`). |
@@ -44,19 +46,40 @@ L'ensemble du code d'origine était **obfusqué**. Il a été désobfusqué puis
 | `.antiphishing on/off` | Supprime les liens d'arnaque : faux domaines MTN/WhatsApp/PayPal, punycode, IP, demandes de code… |
 | `.slowmode <sec>/off` | Mode lent par membre (admins exemptés) |
 | `.backup` | Sauvegarde de la base envoyée en privé (sans les clés de session) ; automatique toutes les 24 h |
-| `/admin` | Dashboard web protégé : état, code d'appairage, statistiques, coupures |
+| `/app` | **KAIRO Control** : application mobile installable (PWA) pour tout piloter, voir plus bas |
 | — | Alerte au propriétaire après une coupure de plus de 2 min |
 
 Les commandes de sécurité sont protégées contre le **SSRF** : IP internes, métadonnées cloud (`169.254.169.254`), IP décimales/hexadécimales, IPv6 encapsulée, DNS rebinding.
 Elles ne servent qu'à des audits **autorisés** (vos sites ou avec permission écrite).
 
-### Sécurité du dashboard
-Anti-brute-force (5 essais puis blocage de 15 min), comparaison en temps constant, cookie `HttpOnly`/`SameSite=Strict`/`Secure`, jeton CSRF, vérification de `Origin`, CSP avec nonce, sorties échappées.
+## 📱 KAIRO Control : l'application de gestion
+
+Servie par le bot lui-même sur **`https://votre-bot/app`** : rien à installer côté serveur, et elle s'installe sur l'écran d'accueil du téléphone (Android : « Installer l'application » ; iPhone : Partager ➜ « Sur l'écran d'accueil »).
+
+| Onglet | Ce que vous contrôlez |
+|--------|-----------------------|
+| **Accueil** | État en direct (flux temps réel), code d'appairage copiable, messages/commandes, courbe d'activité sur 60 min, top commandes, historique des coupures |
+| **Groupes** | Liste des groupes ; pour chacun : anti-phishing, mode lent, mots interdits (bottom sheet) |
+| **Commandes** | Les 347 commandes, recherche, filtres par catégorie, nombre d'utilisations |
+| **Activité** | Journal du serveur en direct, rappels programmés (suppression) |
+| **Réglages** | Mode privé/public, préfixe, anti-flood, accès à l'IA, journalisation ; état de sécurité ; sauvegarde, redémarrage |
+
+**Activation** : définissez `DASHBOARD_PASSWORD` (12 caractères minimum). Sans lui, l'application est désactivée.
+
+**Design** : direction « tech sombre » (graphite `#0B0D10`, un seul accent vert acide `#D4FF3A`, Space Grotesk + Inter + JetBrains Mono auto-hébergées), noyau animé qui reflète l'état du bot, animations à ressort physique (`linear()`), transitions d'onglets par View Transitions API, glisser entre onglets, bottom sheet qu'on ferme en glissant, retours haptiques. `prefers-reduced-motion` respecté.
+
+**Sécurité** :
+- l'application **ne peut pas** activer eval/shell ni les plugins, ni envoyer de messages : une session volée ne donne ni exécution de code ni spam ;
+- anti-brute-force (5 essais puis 15 min), comparaison en temps constant, session aléatoire de 256 bits ;
+- cookie `HttpOnly` + `SameSite=Strict` (+ `Secure` en HTTPS), jeton CSRF dans l'en-tête `X-Kairo-CSRF` et vérification de `Origin` ;
+- CSP stricte sans `unsafe-inline`, aucune donnée injectée en HTML (`textContent` uniquement), service worker qui ne met jamais l'API en cache ;
+- réglages validés par liste blanche côté serveur.
+
 Ne mettez `TRUST_PROXY=true` que derrière un reverse-proxy : sinon `X-Forwarded-For` devient falsifiable et l'anti-brute-force contournable.
 
 ### Tests
 ```bash
-npm test          # tests unitaires (SSRF, audit, CSP, phishing, filtre, rappels, XSS)
+npm test          # SSRF, audit, CSP, phishing, filtre, rappels + tests d'intrusion de l'API (auth, CSRF, brute force)
 npm run check     # vérifie que les 347 commandes se chargent
 ```
 La CI GitHub Actions lance les deux à chaque push.
@@ -83,8 +106,10 @@ Copiez `.env.example` vers `.env` (ou définissez ces variables chez votre hébe
 | `ANTHROPIC_API_KEY` | | Clé API pour `.ia` (console.anthropic.com) |
 | `AI_MODEL` / `AI_EFFORT` | `claude-opus-5-5` / `low` | Modèle et niveau de réflexion de l'assistant |
 | `AI_ACCESS` | `premium` | `premium` (owner/sudo) ou `all` : chaque question est facturée |
-| `DASHBOARD_PASSWORD` | *(vide = désactivé)* | Mot de passe de `/admin` (12 caractères min.) |
+| `DASHBOARD_PASSWORD` | *(vide = désactivé)* | Mot de passe de l'application KAIRO Control `/app` (12 caractères min.) |
 | `TRUST_PROXY` | `false` | `true` uniquement derrière un reverse-proxy |
+| `REPO_URL` | ce dépôt | Dépôt utilisé par `.update` et `.repo` |
+| `SUPPORT_LINKS` | *(vide)* | Liens affichés par `.support`, séparés par des virgules |
 | `BACKUP_INTERVAL_H` | `24` | Sauvegarde automatique (0 = désactivée) |
 | `TZ` | | Fuseau horaire des rappels, ex. `Africa/Porto-Novo` |
 

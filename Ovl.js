@@ -1,5 +1,5 @@
 /**
- * OVL-MD-V2 — point d'entrée (version désobfusquée et corrigée).
+ * KAIRO — point d'entrée (version désobfusquée et corrigée).
  *
  * Changements de sécurité par rapport à l'original :
  *  - suppression de la télémétrie (envoi du numéro du bot à dsh-u1dn.onrender.com toutes les 30 s) ;
@@ -38,7 +38,8 @@ const { getSecondAllSessions } = require("./DataBase/connect");
 const { demarrerPlanificateur } = require("./lib/rappels");
 const { demarrerSauvegardeAuto } = require("./lib/sauvegarde");
 const { stats } = require("./lib/stats");
-const { monterDashboard } = require("./lib/dashboard");
+const { monterApi } = require("./lib/api");
+const { runtime, journaliser } = require("./lib/runtime");
 
 const MAX_SESSIONS = 30;
 const AUTH_ROOT = path.join(__dirname, "auth");
@@ -49,11 +50,12 @@ const etat = stats; // état partagé avec le dashboard
 
 // Filtre le bruit de libsignal/baileys dans la console.
 const bruit = ["Closing", "Removing old", "Decrypted", "Session error", "Failed to decrypt"];
-for (const niveau of ["info", "warn", "error"]) {
+for (const niveau of ["log", "info", "warn", "error"]) {
   const orig = console[niveau].bind(console);
   console[niveau] = (...args) => {
     const t = args.map(String).join(" ");
     if (bruit.some(b => t.startsWith(b)) || t.includes("`punycode`")) return;
+    journaliser(niveau === "log" || niveau === "info" ? "info" : niveau, args); // visible dans l'application
     orig(...args);
   };
 }
@@ -124,6 +126,7 @@ async function startGenericSession({ numero, isPrincipale = false, sessionId = n
         etat.pairingCode = null;
         demarrerPlanificateur(ovl);
         demarrerSauvegardeAuto(ovl);
+        runtime.ovl = ovl;
         // Alerte au propriétaire si la coupure a duré plus de 2 minutes.
         const coupure = etat.deconnexions[etat.deconnexions.length - 1];
         if (coupure && !coupure.fin) {
@@ -236,13 +239,25 @@ app.use((req, res, next) => {
   });
   next();
 });
-monterDashboard(app);
+monterApi(app);
+
+// Application mobile KAIRO Control (PWA) : fichiers statiques avec une CSP stricte, sans aucun script inline.
+const CSP_APP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; " +
+  "connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+app.use("/app", (req, res, next) => {
+  res.set({ "Content-Security-Policy": CSP_APP, "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Cross-Origin-Opener-Policy": "same-origin" });
+  next();
+}, express.static(path.join(__dirname, "public", "app"), {
+  index: "index.html",
+  setHeaders: (res, fichier) => {
+    // Le service worker et la page doivent toujours être frais ; le reste peut être mis en cache.
+    if (/(sw\.js|index\.html|manifest\.webmanifest)$/.test(fichier)) res.set("Cache-Control", "no-cache");
+    else res.set("Cache-Control", "public, max-age=604800");
+  }
+}));
+app.get("/admin", (req, res) => res.redirect(301, "/app/"));
 app.get("/health", (req, res) => res.json({ ok: true, connecte: etat.connecte, uptime: Math.round(process.uptime()) }));
-app.get("/", (req, res) => {
-  res.type("html").send(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OVL-MD-V2</title>
-<style>body{display:flex;justify-content:center;align-items:center;height:100vh;margin:0;background:#121212;color:#fff;font-family:Arial}div{padding:30px;background:#1e1e1e;border-radius:12px}</style></head>
-<body><div><h1>OVL-MD-V2</h1><p>État : ${etat.connecte ? "connecté ✅" : "en attente ⏳"}</p></div></body></html>`);
-});
+app.get("/", (req, res) => res.redirect(302, "/app/"));
 app.listen(port, () => {
   console.log("🌐 Serveur HTTP sur le port " + port);
   if (config.SELF_PING) {

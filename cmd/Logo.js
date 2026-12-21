@@ -52,7 +52,7 @@ function addTextproCommand(_0x2a29ac, _0x4fbc9f, _0x543789) {
         image: {
           url: _0x2cc4e1.url
         },
-        caption: "```Powered By OVL-MD-V2```"
+        caption: "```Powered By KAIRO```"
       }, {
         quoted: _0x5e00ea
       });

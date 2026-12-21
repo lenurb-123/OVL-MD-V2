@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0B0D10">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="KAIRO Control : pilotez votre bot WhatsApp KAIRO depuis votre téléphone.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KAIRO">
+  <title>KAIRO Control</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/kairo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="app.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" aria-hidden="true">
+    <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-groupes" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.8" cy="8" r="2.4"/><path d="M15.5 13.4c2.4.1 4.3 1.7 5 4.6"/></symbol>
+    <symbol id="i-commandes" viewBox="0 0 24 24"><path d="m5 8 4 4-4 4M11 17h8"/></symbol>
+    <symbol id="i-activite" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></symbol>
+    <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></symbol>
+    <symbol id="i-copier" viewBox="0 0 24 24"><rect x="8" y="8" width="11" height="11" rx="2.5"/><path d="M5 15.5V6a1 1 0 0 1 1-1h9.5"/></symbol>
+    <symbol id="i-bouclier" viewBox="0 0 24 24"><path d="M12 3.5 5 6v5.5c0 4.3 2.9 7.6 7 9 4.1-1.4 7-4.7 7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-poubelle" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
+    <symbol id="i-recherche" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.3-4.3"/></symbol>
+  </svg>
+
+  <div class="ambiance" aria-hidden="true"></div>
+
+  <!-- Écran de connexion -->
+  <section id="ecran-login" class="ecran-login" hidden>
+    <div class="login-carte">
+      <div class="logo-anim" aria-hidden="true">
+        <span class="orbite"></span><span class="coeur"></span><span class="satellite"></span>
+      </div>
+      <h1 class="marque">KAIRO</h1>
+      <p class="sous-titre">Control</p>
+      <form id="form-login" class="form-login" autocomplete="on">
+        <label class="champ">
+          <span class="sr">Mot de passe</span>
+          <input id="mdp" type="password" name="password" placeholder="Mot de passe" autocomplete="current-password" required minlength="12">
+        </label>
+        <button class="btn btn-accent" type="submit"><span>Déverrouiller</span></button>
+        <p id="login-erreur" class="login-erreur" role="alert"></p>
+      </form>
+      <p class="mention">Connexion chiffrée · session de 12 h · 5 essais max</p>
+    </div>
+  </section>
+
+  <!-- Application -->
+  <div id="ecran-app" class="ecran-app" hidden>
+    <header class="entete">
+      <div class="entete-marque">
+        <img src="icons/kairo.svg" alt="" width="30" height="30">
+        <span>KAIRO</span>
+      </div>
+      <span id="pill-etat" class="pill" data-etat="attente"><i></i><b>Connexion…</b></span>
+    </header>
+
+    <main id="vues" class="vues">
+      <!-- ACCUEIL -->
+      <section class="vue" data-vue="accueil" aria-label="Accueil">
+        <div class="hero">
+          <div id="noyau" class="noyau" data-etat="attente" aria-hidden="true">
+            <span class="onde"></span><span class="onde o2"></span>
+            <span class="anneau"></span>
+            <span class="coeur"></span>
+          </div>
+          <div class="hero-texte">
+            <p class="sur-titre" id="hero-numero">Bot WhatsApp</p>
+            <h2 id="hero-titre" class="hero-titre">Démarrage…</h2>
+            <p id="hero-sous" class="hero-sous">Récupération de l'état du bot</p>
+          </div>
+        </div>
+
+        <div id="carte-code" class="carte carte-code" hidden>
+          <p class="libelle">Code d'appairage</p>
+          <div class="code-ligne">
+            <output id="code-appairage" class="code">----</output>
+            <button id="btn-copier" class="btn-icone" type="button" aria-label="Copier le code"><svg><use href="#i-copier"/></svg></button>
+          </div>
+          <p class="aide">WhatsApp ➜ Appareils connectés ➜ Connecter un appareil ➜ <b>Connecter avec un numéro de téléphone</b></p>
+        </div>
+
+        <div class="bento">
+          <article class="carte kpi kpi-large apparait">
+            <p class="libelle">Messages traités</p>
+            <p class="kpi-val" data-kpi="messages">0</p>
+            <svg id="spark" class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-label="Activité sur 60 minutes">
+              <defs>
+                <linearGradient id="spark-fond" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stop-color="#D4FF3A" stop-opacity=".35"/>
+                  <stop offset="1" stop-color="#D4FF3A" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path id="spark-aire" fill="url(#spark-fond)"/>
+              <path id="spark-ligne" fill="none" stroke="#D4FF3A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+            </svg>
+            <p class="aide">60 dernières minutes</p>
+          </article>
+          <article class="carte kpi apparait"><p class="libelle">Commandes</p><p class="kpi-val" data-kpi="commandes">0</p></article>
+          <article class="carte kpi apparait"><p class="libelle">En ligne</p><p class="kpi-val kpi-texte" data-kpi="uptime">-</p></article>
+          <article class="carte kpi apparait"><p class="libelle">Mémoire</p><p class="kpi-val"><span data-kpi="memoire">0</span><small> Mo</small></p></article>
+          <article class="carte kpi apparait"><p class="libelle">Disponibles</p><p class="kpi-val"><span data-kpi="nbCommandes">0</span><small> cmd</small></p></article>
+        </div>
+
+        <h3 class="titre-section">Top commandes</h3>
+        <ol id="top" class="liste liste-top"></ol>
+
+        <h3 class="titre-section">Dernières coupures</h3>
+        <ul id="coupures" class="liste"></ul>
+      </section>
+
+      <!-- GROUPES -->
+      <section class="vue" data-vue="groupes" aria-label="Groupes" hidden>
+        <h2 class="titre-vue">Groupes</h2>
+        <label class="recherche"><svg><use href="#i-recherche"/></svg><input id="recherche-groupes" type="search" placeholder="Rechercher un groupe"></label>
+        <ul id="liste-groupes" class="liste liste-cartes" aria-live="polite"></ul>
+      </section>
+
+      <!-- COMMANDES -->
+      <section class="vue" data-vue="commandes" aria-label="Commandes" hidden>
+        <h2 class="titre-vue">Commandes <span id="nb-cmd" class="compteur"></span></h2>
+        <label class="recherche"><svg><use href="#i-recherche"/></svg><input id="recherche-cmd" type="search" placeholder="Rechercher une commande"></label>
+        <div id="chips-classes" class="chips" role="tablist"></div>
+        <ul id="liste-cmd" class="liste liste-cmd"></ul>
+      </section>
+
+      <!-- ACTIVITÉ -->
+      <section class="vue" data-vue="activite" aria-label="Activité" hidden>
+        <h2 class="titre-vue">Activité</h2>
+        <div class="segment" id="seg-activite" role="tablist">
+          <button type="button" role="tab" aria-selected="true" data-onglet="journal">Journal</button>
+          <button type="button" role="tab" aria-selected="false" data-onglet="rappels">Rappels</button>
+          <span class="segment-pastille"></span>
+        </div>
+        <ul id="journal" class="liste liste-journal"></ul>
+        <ul id="rappels" class="liste" hidden></ul>
+      </section>
+
+      <!-- RÉGLAGES -->
+      <section class="vue" data-vue="reglages" aria-label="Réglages" hidden>
+        <h2 class="titre-vue">Réglages</h2>
+
+        <div class="carte groupe-reglages">
+          <div class="reglage">
+            <div><p class="r-titre">Mode</p><p class="r-desc">Privé : seuls vous et vos sudo utilisez le bot</p></div>
+            <div class="segment segment-mini" id="seg-mode">
+              <button type="button" data-valeur="private">Privé</button>
+              <button type="button" data-valeur="public">Public</button>
+              <span class="segment-pastille"></span>
+            </div>
+          </div>
+          <div class="reglage">
+            <div><p class="r-titre">Préfixe</p><p class="r-desc">Caractère avant chaque commande</p></div>
+            <input id="in-prefixe" class="input-court" maxlength="3" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="reglage reglage-colonne">
+            <div class="r-ligne"><p class="r-titre">Anti-flood</p><output id="out-rate" class="r-valeur"></output></div>
+            <input id="in-rate" type="range" min="0" max="60" step="1">
+            <p class="r-desc">Commandes max par minute et par utilisateur (0 = illimité)</p>
+          </div>
+          <div class="reglage">
+            <div><p class="r-titre">Assistant IA</p><p class="r-desc">Qui peut utiliser .ia (facturé à la question)</p></div>
+            <div class="segment segment-mini" id="seg-ia">
+              <button type="button" data-valeur="premium">Owner</button>
+              <button type="button" data-valeur="all">Tous</button>
+              <span class="segment-pastille"></span>
+            </div>
+          </div>
+          <div class="reglage">
+            <div><p class="r-titre">Journaliser les messages</p><p class="r-desc">Désactivé = meilleure confidentialité</p></div>
+            <button id="sw-logs" class="switch" type="button" role="switch" aria-checked="false"><span></span></button>
+          </div>
+        </div>
+
+        <h3 class="titre-section"><svg class="ico-titre"><use href="#i-bouclier"/></svg>Sécurité</h3>
+        <ul id="securite" class="liste carte liste-securite"></ul>
+        <p class="aide">Ces options ne sont modifiables que sur le serveur (variables d'environnement) : une session volée ne peut pas les activer.</p>
+
+        <h3 class="titre-section">Actions</h3>
+        <div class="actions">
+          <button id="btn-sauvegarde" class="btn btn-secondaire" type="button">Envoyer une sauvegarde</button>
+          <button id="btn-redemarrer" class="btn btn-secondaire" type="button">Redémarrer le bot</button>
+          <button id="btn-deconnexion" class="btn btn-danger" type="button">Se déconnecter</button>
+        </div>
+        <p class="version">KAIRO Control · PWA</p>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Navigation">
+      <span class="tab-indicateur" aria-hidden="true"></span>
+      <button type="button" class="tab" data-cible="accueil" aria-current="page"><svg><use href="#i-accueil"/></svg><span>Accueil</span></button>
+      <button type="button" class="tab" data-cible="groupes"><svg><use href="#i-groupes"/></svg><span>Groupes</span></button>
+      <button type="button" class="tab" data-cible="commandes"><svg><use href="#i-commandes"/></svg><span>Commandes</span></button>
+      <button type="button" class="tab" data-cible="activite"><svg><use href="#i-activite"/></svg><span>Activité</span></button>
+      <button type="button" class="tab" data-cible="reglages"><svg><use href="#i-reglages"/></svg><span>Réglages</span></button>
+    </nav>
+  </div>
+
+  <!-- Feuille modale (bottom sheet) -->
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-fond" data-fermer></div>
+    <div class="sheet-panneau" role="dialog" aria-modal="true" aria-labelledby="sheet-titre">
+      <div class="sheet-poignee" aria-hidden="true"></div>
+      <h2 id="sheet-titre" class="sheet-titre"></h2>
+      <div id="sheet-contenu" class="sheet-contenu"></div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+
+  <!-- Gabarits (remplis via textContent uniquement : aucune injection HTML possible) -->
+  <template id="tpl-groupe">
+    <li><button type="button" class="carte ligne-groupe">
+      <span class="avatar"></span>
+      <span class="lg-texte"><b class="lg-nom"></b><small class="lg-meta"></small></span>
+      <span class="lg-badges"></span>
+      <svg class="chevron"><use href="#i-chevron"/></svg>
+    </button></li>
+  </template>
+  <template id="tpl-cmd">
+    <li class="ligne-cmd"><span class="lc-emoji"></span><span class="lc-texte"><b class="lc-nom"></b><small class="lc-desc"></small></span><span class="lc-usage"></span></li>
+  </template>
+  <template id="tpl-moderation">
+    <div class="moderation">
+      <div class="reglage">
+        <div><p class="r-titre">Anti-phishing</p><p class="r-desc">Supprime les liens d'arnaque</p></div>
+        <button class="switch" type="button" role="switch" data-champ="antiphishing" aria-checked="false"><span></span></button>
+      </div>
+      <div class="reglage reglage-colonne">
+        <div class="r-ligne"><p class="r-titre">Mode lent</p><output class="r-valeur" data-sortie="slowmode"></output></div>
+        <input type="range" min="0" max="7" step="1" data-champ="slowmode">
+      </div>
+      <div class="reglage reglage-colonne">
+        <p class="r-titre">Mots interdits</p>
+        <form class="ajout-mot"><input type="text" maxlength="50" placeholder="Ajouter un mot" autocomplete="off"><button class="btn btn-accent btn-petit" type="submit">Ajouter</button></form>
+        <div class="chips chips-mots" data-champ="mots"></div>
+      </div>
+      <p class="aide avertissement-admin" hidden>⚠️ Le bot n'est pas admin de ce groupe : il signalera les messages sans pouvoir les supprimer.</p>
+      <button class="btn btn-accent btn-plein" type="button" data-action="enregistrer">Enregistrer</button>
+    </div>
+  </template>
+</body>
+</html>

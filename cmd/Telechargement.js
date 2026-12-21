@@ -42,7 +42,7 @@ ovlcmd({
     const _0x44f142 = _0x43c9c7.join(" ");
     const _0x546223 = await ytdl(_0x44f142, "audio");
     const _0x362c52 = _0x546223.yts[0];
-    const _0x4845fe = "*AUDIO* 𝙊𝙑𝙇-𝙈𝘿\n\n🎼 *Titre* : " + _0x362c52.title + "\n🕐 *Durée* : " + _0x362c52.duration + "\n👁️ *Vues* : " + _0x362c52.views + "\n🔗 *Lien* : " + _0x362c52.url + "\n\n🔊 *Powered by OVL-MD-V2*";
+    const _0x4845fe = "*AUDIO* 𝙆𝘼𝙄𝙍𝙊\n\n🎼 *Titre* : " + _0x362c52.title + "\n🕐 *Durée* : " + _0x362c52.duration + "\n👁️ *Vues* : " + _0x362c52.views + "\n🔗 *Lien* : " + _0x362c52.url + "\n\n🔊 *Powered by KAIRO*";
     await _0x5b9498.sendMessage(_0x14b2f6, {
       image: {
         url: _0x362c52.thumbnail
@@ -58,7 +58,7 @@ ovlcmd({
     await _0x5b9498.sendMessage(_0x14b2f6, {
       audio: _0xffff67,
       mimetype: "audio/mpeg",
-      caption: "```Powered by OVL-MD-V2```"
+      caption: "```Powered by KAIRO```"
     }, {
       quoted: _0x1afb89
     });
@@ -96,7 +96,7 @@ ovlcmd({
     const _0x1310cb = _0x1bf504.join(" ");
     const _0x1a11ef = await ytdl(_0x1310cb, "video");
     const _0x3f10ad = _0x1a11ef.yts[0];
-    const _0xe2a55e = "*VIDÉO* 𝙊𝙑𝙇-𝙈𝘿\n\n🎼 *Titre* : " + _0x3f10ad.title + "\n🕐 *Durée* : " + _0x3f10ad.duration + "\n👁️ *Vues* : " + _0x3f10ad.views + "\n🔗 *Lien* : " + _0x3f10ad.url + "\n\n🎬 *Powered by OVL-MD-V2*";
+    const _0xe2a55e = "*VIDÉO* 𝙆𝘼𝙄𝙍𝙊\n\n🎼 *Titre* : " + _0x3f10ad.title + "\n🕐 *Durée* : " + _0x3f10ad.duration + "\n👁️ *Vues* : " + _0x3f10ad.views + "\n🔗 *Lien* : " + _0x3f10ad.url + "\n\n🎬 *Powered by KAIRO*";
     await _0x3cde84.sendMessage(_0x54510e, {
       image: {
         url: _0x3f10ad.thumbnail
@@ -112,7 +112,7 @@ ovlcmd({
     await _0x3cde84.sendMessage(_0x54510e, {
       video: _0x3f1952,
       mimetype: "video/mp4",
-      caption: "```Powered by OVL-MD-V2```"
+      caption: "```Powered by KAIRO```"
     }, {
       quoted: _0x34be6c
     });
@@ -157,7 +157,7 @@ ovlcmd({
     await _0x505d4e.sendMessage(_0x541a5d, {
       audio: _0x5d37c7,
       mimetype: "audio/mpeg",
-      caption: "```Powered by OVL-MD-V2```"
+      caption: "```Powered by KAIRO```"
     }, {
       quoted: _0x1db133
     });
@@ -202,7 +202,7 @@ ovlcmd({
     await _0x2df313.sendMessage(_0x234b4d, {
       video: _0x1408e1,
       mimetype: "video/mp4",
-      caption: "```Powered by OVL-MD-V2```"
+      caption: "```Powered by KAIRO```"
     }, {
       quoted: _0x12e5c6
     });
@@ -255,7 +255,7 @@ ovlcmd({
     const _0x1fba89 = Buffer.from(_0x1b4299.data);
     return _0x23df16.sendMessage(_0x374754, {
       video: _0x1fba89,
-      caption: "```Powered By OVL-MD-V2```"
+      caption: "```Powered By KAIRO```"
     }, {
       quoted: _0x3e9a10
     });
@@ -324,7 +324,7 @@ ovlcmd({
     });
     await _0x25e179.sendMessage(_0x1d4fc9, {
       video: Buffer.from(_0x170fe1.data),
-      caption: "```Powered By OVL-MD-V2```"
+      caption: "```Powered By KAIRO```"
     }, {
       quoted: _0x3ab8ee
     });
@@ -478,7 +478,7 @@ ovlcmd({
     });
     return _0x2cc787.sendMessage(_0x41f91f, {
       video: Buffer.from(_0x34fdb7.data),
-      caption: "```Powered By OVL-MD-V2```"
+      caption: "```Powered By KAIRO```"
     }, {
       quoted: _0x473f86
     });
@@ -534,7 +534,7 @@ ovlcmd({
     });
     return _0x3e377b.sendMessage(_0xe2f446, {
       video: Buffer.from(_0xad9a14.data),
-      caption: "```Powered By OVL-MD-V2```"
+      caption: "```Powered By KAIRO```"
     }, {
       quoted: _0x4cf33c
     });
@@ -576,7 +576,7 @@ ovlcmd({
       return _0x4ac53d("Le fichier dépasse 300 Mo, impossible de le télécharger.");
     }
     const _0x22426b = _0x8689e3.dllink;
-    const _0x5bb405 = "『 *ᴏᴠʟ-ᴍᴅ-ᴠ𝟸 ᴀᴘᴋ-ᴅʟ* 』\n\n*📱ɴᴏᴍ :* " + _0x8689e3.name + "\n*🆔ɪᴅ :* " + _0x8689e3.package + "\n*📅ᴍɪsᴇ ᴀ̀ ᴊᴏᴜʀ:* " + _0x8689e3.lastup + "\n*📦ᴛᴀɪʟʟᴇ :* " + _0x8689e3.size + " MB\n";
+    const _0x5bb405 = "『 *ᴋᴀɪʀᴏ ᴀᴘᴋ-ᴅʟ* 』\n\n*📱ɴᴏᴍ :* " + _0x8689e3.name + "\n*🆔ɪᴅ :* " + _0x8689e3.package + "\n*📅ᴍɪsᴇ ᴀ̀ ᴊᴏᴜʀ:* " + _0x8689e3.lastup + "\n*📦ᴛᴀɪʟʟᴇ :* " + _0x8689e3.size + " MB\n";
     const _0xcce1c4 = (_0x8689e3?.name || "Downloader") + ".apk";
     const _0x3a46c3 = _0xcce1c4;
     const _0x2f4d1e = await axios.get(_0x22426b, {

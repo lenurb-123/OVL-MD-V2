@@ -101,7 +101,7 @@ ovlcmd({
           image: {
             url: _0x269983
           },
-          caption: "```Powered By OVL-MD-v2```"
+          caption: "```Powered By KAIRO```"
         }, {
           quoted: _0x23bf28
         });

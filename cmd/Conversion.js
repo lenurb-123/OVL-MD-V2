@@ -526,7 +526,7 @@ ovlcmd({
         image: {
           url: _0x23941c.data.result
         },
-        caption: "```Powered By OVL-MD-V2```"
+        caption: "```Powered By KAIRO```"
       }, {
         quoted: _0x201acb
       });
@@ -536,7 +536,7 @@ ovlcmd({
       const _0x57a5a0 = await remini(_0x5166f7, "enhance");
       await _0x528c48.sendMessage(_0x2d97f4, {
         image: _0x57a5a0,
-        caption: "```Powered By OVL-MD-V2```"
+        caption: "```Powered By KAIRO```"
       }, {
         quoted: _0x201acb
       });
@@ -651,7 +651,7 @@ ovlcmd({
       const _0x3bd4c8 = {
         audio: _0x5bbdaa,
         mimetype: "audio/mpeg",
-        caption: "```Powered By OVL-MD-V2```"
+        caption: "```Powered By KAIRO```"
       };
       _0x12b88b.sendMessage(_0x8a7da5, _0x3bd4c8, {
         quoted: _0x26995e
@@ -824,7 +824,7 @@ ovlcmd({
       video: {
         url: _0x42e740
       },
-      caption: "```Powered By OVL-MD-V2```"
+      caption: "```Powered By KAIRO```"
     }, {
       quoted: _0x24425a
     });

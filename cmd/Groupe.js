@@ -179,7 +179,7 @@ ovlcmd({
       } else if (_0xa01b0.stickerMessage) {
         let _0x4cd7c4 = await _0x13ebc2.dl_save_media_ms(_0xa01b0.stickerMessage);
         let _0x4ec3f8 = new Sticker(_0x4cd7c4, {
-          pack: "OVL-MD Hidtag",
+          pack: "KAIRO Hidtag",
           type: StickerTypes.FULL,
           quality: 80,
           background: "transparent"

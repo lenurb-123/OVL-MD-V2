@@ -67,7 +67,7 @@ async function connection_update(_0x31a4e4, _0x1ff32d, _0x2cc3de, _0x364c05 = nu
       console.log("🌍 Connexion en cours...");
       break;
     case "open":
-      console.log("\n╭─────────────────╮\n│                  \n│   🎉 OVL BOT ONLINE 🎉  \n│                  \n╰─────────────────╯\n");
+      console.log("\n╭─────────────────╮\n│                  \n│   🎉 KAIRO ONLINE 🎉  \n│                  \n╰─────────────────╯\n");
       console.log("🔄 Synchronisation des variables d'environnement...");
       await manage_env();
       console.log("✅ Variables synchronisées.");
@@ -76,17 +76,13 @@ async function connection_update(_0x31a4e4, _0x1ff32d, _0x2cc3de, _0x364c05 = nu
       await reloadCommands();
       await delay(1000);
       if (!wasOpen) {
-        const _0x268cf9 = "╭───〔 🤖 𝙊𝙑𝙇 𝘽𝙊𝙏 〕───⬣\n│ ߷ *Etat*       ➜ Connecté ✅\n│ ߷ *Préfixe*    ➜ " + config.PREFIXE + "\n│ ߷ *Mode*       ➜ " + config.MODE + "\n│ ߷ *Commandes*  ➜ " + evt.cmd.length + "\n│ ߷ *Version*    ➜ " + pkg.version + "\n│ ߷ *Développeur*➜ Ainz\n╰──────────────⬣";
+        const _0x268cf9 = "╭───〔 🤖 𝙆𝘼𝙄𝙍𝙊 〕───⬣\n│ ߷ *Etat*       ➜ Connecté ✅\n│ ߷ *Préfixe*    ➜ " + config.PREFIXE + "\n│ ߷ *Mode*       ➜ " + config.MODE + "\n│ ߷ *Commandes*  ➜ " + evt.cmd.length + "\n│ ߷ *Version*    ➜ " + pkg.version + "\n│ ߷ *Owner*      ➜ " + config.NOM_OWNER + "\n╰──────────────⬣";
         console.log(_0x268cf9);
         await _0x1ff32d.sendMessage(decodeJid(_0x1ff32d.user.id), {
           text: _0x268cf9,
           contextInfo: {
             forwardingScore: 1,
-            isForwarded: true,
-            forwardedNewsletterMessageInfo: {
-              newsletterJid: "120363371282577847@newsletter",
-              newsletterName: "OVL-MD"
-            }
+            isForwarded: true
           }
         });
       }

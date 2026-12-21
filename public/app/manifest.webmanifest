@@ -1,0 +1,24 @@
+{
+  "name": "KAIRO Control",
+  "short_name": "KAIRO",
+  "description": "Pilotez votre bot WhatsApp KAIRO depuis votre téléphone.",
+  "lang": "fr",
+  "id": "/app/",
+  "start_url": "/app/",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0D10",
+  "theme_color": "#0B0D10",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/kairo.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "shortcuts": [
+    { "name": "Groupes", "url": "/app/#groupes" },
+    { "name": "Réglages", "url": "/app/#reglages" }
+  ]
+}

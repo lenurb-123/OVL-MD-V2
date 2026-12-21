@@ -1,9 +1,8 @@
 {
-  "name": "OVL-MD-V2",
-  "description": "Bot WhatsApp Multi-Device basé sur Baileys",
+  "name": "KAIRO",
+  "description": "KAIRO : bot WhatsApp multi-appareil sécurisé (Baileys) + application KAIRO Control",
   "keywords": [
-    "Ainz",
-    "OVL-MD-V2",
+    "KAIRO",
     "Whatsapp",
     "Baileys",
     "Muti-device"
@@ -40,7 +39,7 @@
     },
     "NOM_BOT": {
       "description": "Nom du bot",
-      "value": "🤖 OVL-MD BOT V2",
+      "value": "KAIRO",
       "required": false
     },
     "STICKER_PACK_NAME": {

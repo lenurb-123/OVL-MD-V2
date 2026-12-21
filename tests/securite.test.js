@@ -2,7 +2,8 @@ const test = require("node:test");
 const assert = require("node:assert");
 const { normaliserUrl, ipInterdite } = require("../lib/netsafe");
 const { analyserEntetes, analyserCSP, analyserCookies } = require("../lib/audit");
-const { echapper } = require("../lib/dashboard");
+const fs = require("fs");
+const path = require("path");
 
 test("SSRF : adresses internes et contournements bloqués", () => {
   for (const u of ["http://169.254.169.254/", "http://127.1/", "http://2130706433/", "http://[::1]/", "http://[::ffff:127.0.0.1]/",
@@ -44,6 +45,9 @@ test("Cookies : attributs manquants détectés", () => {
   assert.deepStrictEqual(analyserCookies(["a=1"])[0].manque, ["Secure", "HttpOnly", "SameSite"]);
 });
 
-test("Dashboard : échappement anti-XSS", () => {
-  assert.strictEqual(echapper(`<img src=x onerror="alert(1)">`), "&lt;img src=x onerror=&quot;alert(1)&quot;&gt;");
+test("Application : aucun innerHTML / eval / script inline (anti-XSS, compatible CSP stricte)", () => {
+  const js = fs.readFileSync(path.join(__dirname, "../public/app/app.js"), "utf8");
+  assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function/);
+  const html = fs.readFileSync(path.join(__dirname, "../public/app/index.html"), "utf8");
+  assert.doesNotMatch(html, /<script>(?!<\/script>)|\son[a-z]+=|style=/i);
 });

@@ -49,7 +49,7 @@ ovlcmd({
     });
     return _0x1afe09.sendMessage(_0x5bbe5b, {
       image: _0x54ea9c.data,
-      caption: "```Powered By OVL-MD-V2```"
+      caption: "```Powered By KAIRO```"
     }, {
       quoted: _0x307483
     });

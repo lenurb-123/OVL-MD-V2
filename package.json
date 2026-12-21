@@ -1,7 +1,7 @@
 {
-  "name": "OVL-MD-V2",
+  "name": "kairo",
   "version": "2.2.0",
-  "description": "Bot Whatsapp multi-appareil developpé par Ainz",
+  "description": "KAIRO : bot WhatsApp multi-appareil sécurisé, avec application de contrôle KAIRO Control",
   "main": "Ovl.js",
   "type": "commonjs",
   "scripts": {
