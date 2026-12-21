@@ -576,16 +576,19 @@ ovlcmd({
 });
 // .vv / .vv2 : récupèrent une vue unique (voir lib/vuesUniques.js pour le fonctionnement).
 async function recupererVueUnique(destination, ovl, opts) {
-  const { ms, msg_Repondu, quote, repondre } = opts;
+  const { ms, msg_Repondu, quote, id_Bot } = opts;
   const vues = require("../lib/vuesUniques");
-  if (!msg_Repondu && !quote?.stanzaId) return repondre("Répondez à une photo, une vidéo ou un audio en vue unique.");
+  // Discrétion : en cas d'échec, l'explication arrive dans VOTRE discussion (avec vous-même),
+  // jamais dans la discussion de la personne.
+  const prevenirMoi = texte => ovl.sendMessage(id_Bot, { text: texte }).catch(() => {});
+  if (!msg_Repondu && !quote?.stanzaId) return prevenirMoi("👁️ .vv / .vv2 : répondez à une photo, une vidéo ou un audio en vue unique.");
   const media = vues.retrouver(quote, msg_Repondu);
-  if (media.erreur) return repondre(media.erreur);
+  if (media.erreur) return prevenirMoi(media.erreur);
   try {
     await vues.renvoyer(ovl, destination, media, ms);
   } catch (e) {
     console.error("❌ Vue unique : " + (e.message || e));
-    repondre(/404|410|gone|not found/i.test(String(e.message)) ? "Ce média n'est plus disponible sur les serveurs WhatsApp (trop ancien)." : "Échec du téléchargement de la vue unique : " + (e.message || "erreur inconnue"));
+    prevenirMoi(/404|410|gone|not found/i.test(String(e.message)) ? "👁️ Ce média n'est plus disponible sur les serveurs WhatsApp (trop ancien)." : "👁️ Échec du téléchargement de la vue unique : " + (e.message || "erreur inconnue"));
   }
 }
 ovlcmd({
