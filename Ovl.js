@@ -50,6 +50,10 @@ const sessionsActives = new Set();
 const instancesSessions = new Map();
 const sessionsSupprimees = new Set();
 const etat = stats; // état partagé avec le dashboard
+// Anti-blocage WhatsApp : trop de demandes de code d'appairage d'affilée -> WhatsApp les ignore.
+// Après un échec, on attend (15 min, puis 30, puis 60) avant de redemander un code.
+let echecsCode = 0;
+const PAUSES_CODE = [15, 30, 60];
 
 // Filtre le bruit de libsignal/baileys dans la console.
 const bruit = ["Closing", "Removing old", "Decrypted", "Session error", "Failed to decrypt"];
@@ -140,13 +144,23 @@ async function startGenericSession({ numero, isPrincipale = false, sessionId = n
           console.error("❌ NUMERO_OWNER manquant : impossible de générer le code d'appairage.");
         } else {
           try {
-            const code = await ovl.requestPairingCode(config.NUMERO_OWNER);
+            const code = await Promise.race([
+              ovl.requestPairingCode(config.NUMERO_OWNER),
+              new Promise((_, rej) => setTimeout(() => rej(new Error("WhatsApp ne répond pas à la demande de code")), 30000))
+            ]);
+            echecsCode = 0;
+            etat.pairingAttente = null;
             etat.pairingCode = code?.match(/.{1,4}/g)?.join("-") || code;
             etat.pairingCodeDate = Date.now();
             console.log("\n🔑 CODE D'APPAIRAGE : " + etat.pairingCode);
             console.log("   WhatsApp ➜ Appareils connectés ➜ Connecter un appareil ➜ Connecter avec un numéro de téléphone\n");
           } catch (e) {
-            console.error("❌ Code d'appairage impossible :", e.message);
+            const minutes = PAUSES_CODE[Math.min(echecsCode, PAUSES_CODE.length - 1)];
+            echecsCode++;
+            etat.pairingCode = null;
+            etat.pairingAttente = Date.now() + minutes * 60000;
+            console.error("❌ Code d'appairage impossible (" + e.message + "). WhatsApp limite probablement les demandes : nouvelle tentative dans " + minutes + " min.");
+            try { ovl.end(new Error("pause appairage")); } catch {}
           }
         }
       }
@@ -183,10 +197,11 @@ async function startGenericSession({ numero, isPrincipale = false, sessionId = n
         if (isPrincipale) etat.pairingCode = null;
         try { fs.rmSync(authDir, { recursive: true, force: true }); } catch {}
         try { await require("./DataBase/auth_backup").deleteAuthBackup(dossier); } catch {}
-        if (isPrincipale) console.log("⌛ Code d'appairage expiré : génération d'un nouveau code…");
+        if (isPrincipale && !(etat.pairingAttente > Date.now())) console.log("⌛ Code d'appairage expiré : génération d'un nouveau code…");
+        const attente = isPrincipale && etat.pairingAttente > Date.now() ? etat.pairingAttente - Date.now() : 3000;
         setTimeout(() => {
           if (!sessionsSupprimees.has(numero)) startGenericSession({ numero, isPrincipale, sessionId });
-        }, 3000);
+        }, attente);
         return;
       }
       return connection_update(

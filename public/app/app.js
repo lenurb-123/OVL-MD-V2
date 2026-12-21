@@ -144,7 +144,10 @@ function majEtat(e) {
   majPill(etat, e.connecte ? "En ligne" : e.pairingCode ? "Appairage" : "Déconnecté");
   $("#noyau").dataset.etat = etat;
   $("#hero-titre").textContent = e.connecte ? (e.nom || "KAIRO") + " est actif" : e.pairingCode ? "En attente d'appairage" : "Bot déconnecté";
-  $("#hero-sous").textContent = e.connecte ? "Opérationnel depuis " + duree(e.uptime) : e.pairingCode ? "Saisissez le code ci-dessous dans WhatsApp" : "Reconnexion automatique en cours…";
+  $("#hero-sous").textContent = e.connecte ? "Opérationnel depuis " + duree(e.uptime)
+    : e.pairingCode ? "Saisissez le code ci-dessous dans WhatsApp"
+    : e.pairingAttente ? "WhatsApp limite les demandes de code : prochain code vers " + heure(e.pairingAttente)
+    : "Reconnexion automatique en cours…";
   $("#hero-numero").textContent = e.numero ? "+" + e.numero : "Bot WhatsApp";
 
   const carte = $("#carte-code");
