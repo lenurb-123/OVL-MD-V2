@@ -61,7 +61,7 @@ ovlcmd({
         mention: "1"
       }
     });
-    const _0x262baa = "🌐 Bienvenue sur *KAIRO*, votre bot WhatsApp multi-device.\n🔍 Tapez *" + config.PREFIXE + "allmenu* pour voir toutes les commandes disponibles.\n> ©2025 KAIRO By *AINZ*";
+    const _0x262baa = "🌐 Bienvenue sur *KAIRO*, votre bot WhatsApp multi-device.\n🔍 Tapez *" + config.PREFIXE + "allmenu* pour voir toutes les commandes disponibles.\n> ©2026 KAIRO By *marx345*";
     let _0x3b0c71;
     if (_0x18484b.mention.startsWith("[")) {
       const _0x47cab5 = JSON.parse(_0x18484b.mention);
@@ -98,7 +98,7 @@ ovlcmd({
     }
   } catch (_0x316e74) {
     console.error("Erreur dans test:", _0x316e74);
-    const _0x28328c = "🌐 Bienvenue sur *KAIRO*, votre bot WhatsApp multi-device.\n🔍 Tapez *" + config.PREFIXE + "menu* pour voir toutes les commandes disponibles.\n> ©2025 KAIRO By *AINZ*";
+    const _0x28328c = "🌐 Bienvenue sur *KAIRO*, votre bot WhatsApp multi-device.\n🔍 Tapez *" + config.PREFIXE + "menu* pour voir toutes les commandes disponibles.\n> ©2026 KAIRO By *marx345*";
     await _0x151f92.sendMessage(_0x29049f, {
       text: stylize(_0x28328c)
     }, {
@@ -348,13 +348,13 @@ ovlcmd({
     });
     let _0x4e58a0 = "";
     if (_0x244a83.length === 0) {
-      _0x4e58a0 += "╭──⟪ " + config.NOM_BOT + " ⟫──╮\n├ ߷ Préfixe       : " + config.PREFIXE + "\n├ ߷ Owner         : " + config.NOM_OWNER + "\n├ ߷ Commandes     : " + _0x48b7d4.length + "\n├ ߷ Uptime        : " + _0x4ea20.trim() + "\n├ ߷ Date          : " + _0x7a9b1 + "\n├ ߷ Heure         : " + _0x510504 + "\n├ ߷ Plateforme    : " + _0x3967a9 + "\n├ ߷ Développeur   : AINZ\n├ ߷ Version       : " + pkg.version + "\n╰──────────────────╯\n\n";
+      _0x4e58a0 += "╭──⟪ " + config.NOM_BOT + " ⟫──╮\n├ ߷ Préfixe       : " + config.PREFIXE + "\n├ ߷ Owner         : " + config.NOM_OWNER + "\n├ ߷ Commandes     : " + _0x48b7d4.length + "\n├ ߷ Uptime        : " + _0x4ea20.trim() + "\n├ ߷ Date          : " + _0x7a9b1 + "\n├ ߷ Heure         : " + _0x510504 + "\n├ ߷ Plateforme    : " + _0x3967a9 + "\n├ ߷ Développeur   : marx345\n├ ߷ Version       : " + pkg.version + "\n╰──────────────────╯\n\n";
       _0x4e58a0 += "╭───⟪ Catégories ⟫───╮\n";
       _0xb0843c.forEach((_0x3d0405, _0x2f1cd2) => {
         _0x4e58a0 += "├ ߷ " + (_0x2f1cd2 + 1) + " • " + _0x3d0405 + "\n";
       });
       _0x4e58a0 += "╰───────────────────╯\n";
-      _0x4e58a0 += "\n💡 Tape *" + config.PREFIXE + "menu <numéro>* ou *" + config.PREFIXE + "menu <nom>* pour voir les commandes d'une catégorie.\n💡 Tape *" + config.PREFIXE + "allmenu* pour voir la liste de toutes les commandes disponibles.\n📌 Exemples :\n• *" + config.PREFIXE + "menu 1*\n• *" + config.PREFIXE + "menu outils*\n\n> ©2025 KAIRO By *AINZ*";
+      _0x4e58a0 += "\n💡 Tape *" + config.PREFIXE + "menu <numéro>* ou *" + config.PREFIXE + "menu <nom>* pour voir les commandes d'une catégorie.\n💡 Tape *" + config.PREFIXE + "allmenu* pour voir la liste de toutes les commandes disponibles.\n📌 Exemples :\n• *" + config.PREFIXE + "menu 1*\n• *" + config.PREFIXE + "menu outils*\n\n> ©2026 KAIRO By *marx345*";
     } else if (_0x244a83[0].toLowerCase() === "allmenu") {
       _0x4e58a0 += "╭──⟪ Toutes les commandes ⟫──╮\n";
       _0x48b7d4.forEach(_0x19f2c8 => {
@@ -500,7 +500,7 @@ ovlcmd({
         numeric: true
       }));
     }
-    let _0x147a08 = "╭──⟪ " + config.NOM_BOT + " ⟫──╮\n├ ߷ Préfixe       : " + config.PREFIXE + "\n├ ߷ Owner         : " + config.NOM_OWNER + "\n├ ߷ Commandes  : " + _0x14f569.length + "\n├ ߷ Uptime        : " + _0x16b22b.trim() + "\n├ ߷ Date    : " + _0x31bb24 + "\n├ ߷ Heure   : " + _0x44fae4 + "\n├ ߷ Plateforme  : " + _0x4a56a8 + "\n├ ߷ Développeur : AINZ\n├ ߷ Version        : " + pkg.version + "\n╰──────────────────╯\n\n";
+    let _0x147a08 = "╭──⟪ " + config.NOM_BOT + " ⟫──╮\n├ ߷ Préfixe       : " + config.PREFIXE + "\n├ ߷ Owner         : " + config.NOM_OWNER + "\n├ ߷ Commandes  : " + _0x14f569.length + "\n├ ߷ Uptime        : " + _0x16b22b.trim() + "\n├ ߷ Date    : " + _0x31bb24 + "\n├ ߷ Heure   : " + _0x44fae4 + "\n├ ߷ Plateforme  : " + _0x4a56a8 + "\n├ ߷ Développeur : marx345\n├ ߷ Version        : " + pkg.version + "\n╰──────────────────╯\n\n";
     for (const _0x3301f1 of _0x238eb9) {
       _0x147a08 += "╭──⟪ " + _0x3301f1.toUpperCase() + " ⟫──╮\n";
       _0x532608[_0x3301f1].forEach(_0x3eeeeb => {
@@ -508,7 +508,7 @@ ovlcmd({
       });
       _0x147a08 += "╰──────────────────╯\n\n";
     }
-    _0x147a08 += "> ©2025 KAIRO By *AINZ*";
+    _0x147a08 += "> ©2026 KAIRO By *marx345*";
     const [_0x45701e] = await WA_CONF.findOrCreate({
       where: {
         id: "1"
@@ -1205,10 +1205,10 @@ ovlcmd({
     const {
       data: _0x3f9927
     } = await axios.get(config.REPO_URL.replace("https://github.com/", "https://api.github.com/repos/"));
-    _0x56a3f9 = "\n╭───⟪ 📦 KAIRO ⟫───╮\n│ ⇨ ⭐ Stars       : " + _0x3f9927.stargazers_count + "\n│ ⇨ 🍴 Forks       : " + _0x3f9927.forks_count + "\n│ ⇨ 🔄 Dernière MAJ : " + new Date(_0x3f9927.pushed_at).toLocaleDateString("fr-FR") + "\n│ ⇨ 🔗 Repo        : " + _0x3f9927.html_url + "\n╰───────────────────╯\n> ©2025 ᴋᴀɪʀᴏ";
+    _0x56a3f9 = "\n╭───⟪ 📦 KAIRO ⟫───╮\n│ ⇨ ⭐ Stars       : " + _0x3f9927.stargazers_count + "\n│ ⇨ 🍴 Forks       : " + _0x3f9927.forks_count + "\n│ ⇨ 🔄 Dernière MAJ : " + new Date(_0x3f9927.pushed_at).toLocaleDateString("fr-FR") + "\n│ ⇨ 🔗 Repo        : " + _0x3f9927.html_url + "\n╰───────────────────╯\n> ©2026 ᴋᴀɪʀᴏ";
   } catch (_0x52514d) {
     console.error("Erreur récupération API :", _0x52514d);
-    _0x56a3f9 = "\n╭───⟪ 📦 KAIRO ⟫───╮\n│ 🔗 Repo : " + _0x4d4142 + "\n╰───────────────────╯\n> ©2025 ᴋᴀɪʀᴏ";
+    _0x56a3f9 = "\n╭───⟪ 📦 KAIRO ⟫───╮\n│ 🔗 Repo : " + _0x4d4142 + "\n╰───────────────────╯\n> ©2026 ᴋᴀɪʀᴏ";
   }
   try {
     await _0x1ba3d4.sendMessage(_0x11853e, {
