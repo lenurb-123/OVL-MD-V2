@@ -120,7 +120,20 @@ async function startGenericSession({ numero, isPrincipale = false, sessionId = n
     ovl.ev.on("groups.update", u => group_update(u, ovl));
     // Appairage par code (pas de QR, pas de serveur tiers) : demandé quand Baileys est prêt (événement "qr").
     let codeDemande = false;
+    // Chien de garde : session non appairée qui ne reçoit ni code ni connexion en 60 s -> on recommence.
+    let garde = null;
+    if (isPrincipale && !state.creds.registered) {
+      garde = setTimeout(() => {
+        console.log("⏱️ Aucune réponse de WhatsApp en 60 s : nouvelle tentative d'appairage.");
+        try { ovl.end(new Error("délai d'appairage dépassé")); } catch {}
+      }, 60000);
+    }
     ovl.ev.on("connection.update", async u => {
+      if (isPrincipale && (u.connection || u.qr || u.isNewLogin)) {
+        console.log("🔎 WhatsApp : " + [u.connection && "état=" + u.connection, u.qr && "demande d'appairage reçue", u.isNewLogin && "nouvel appareil lié",
+          u.lastDisconnect?.error && "erreur=" + (u.lastDisconnect.error.output?.statusCode || "") + " " + u.lastDisconnect.error.message].filter(Boolean).join(" · "));
+      }
+      if (garde && (u.qr || u.connection === "open" || u.connection === "close")) { clearTimeout(garde); garde = null; }
       if (isPrincipale && u.qr && !codeDemande && !state.creds.registered) {
         codeDemande = true;
         if (!config.NUMERO_OWNER) {
