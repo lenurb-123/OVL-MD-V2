@@ -4,6 +4,9 @@ const assert = require("node:assert");
 const express = require("express");
 const config = require("../set");
 
+// Les journaux du serveur perturbent le canal du lanceur de tests : on les coupe ici.
+for (const k of ["log", "info", "warn"]) console[k] = () => {};
+
 config.DASHBOARD_PASSWORD = "mot-de-passe-de-test-123";
 const { monterApi } = require("../lib/api");
 

@@ -14,5 +14,10 @@ for (const dir of ["DataBase", "lib", "Ovl_events", "cmd"]) {
   }
 }
 const { cmd, func } = require("../lib/ovlcmd");
+const { retirees } = require("../lib/parefeu");
+if (process.argv.includes("--tiers")) {
+  for (const r of retirees) console.log("🔒 " + r.nom.padEnd(16) + " " + (r.classe || "").padEnd(16) + " " + r.hotes.join(", "));
+}
+console.log(retirees.length + " commande(s) retirée(s) par le pare-feu (services tiers bloqués).");
 console.log((erreurs ? "❌ " + erreurs + " erreur(s)" : "✅ Tous les modules se chargent") + " — " + cmd.length + " commandes, " + func.length + " fonctions.");
 setTimeout(() => process.exit(erreurs ? 1 : 0), 1500);

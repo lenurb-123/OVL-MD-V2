@@ -8,6 +8,9 @@
  *  - sauvegarde/restauration de la session dans la base (DATABASE) pour les hébergeurs sans disque persistant ;
  *  - auto-ping désactivé par défaut (cause fréquente de suspension sur les offres gratuites).
  */
+require("dotenv").config({ override: true });
+// Pare-feu sortant : à installer avant tout le reste (bloque les services tiers non autorisés).
+require("./lib/parefeu").installer();
 const fs = require("fs");
 const path = require("path");
 const pino = require("pino");
@@ -73,7 +76,11 @@ async function startGenericSession({ numero, isPrincipale = false, sessionId = n
     if (estSessionDistante(sessionId)) {
       // Ancienne méthode : récupère les clés depuis le générateur de session tiers.
       if (!fs.existsSync(path.join(authDir, "creds.json"))) {
-        const s = await get_session(sessionId);
+        // Le serveur de session tiers est bloqué par le pare-feu : ses exploitants voyaient vos clés.
+        const s = await get_session(sessionId).catch(e => {
+          if (/Service tiers bloqué/.test(e.message)) throw new Error("SESSION_ID distant désactivé pour votre sécurité : mettez SESSION_ID=local et utilisez le code d'appairage.");
+          throw e;
+        });
         if (!s) throw new Error("SESSION_ID introuvable sur le serveur de session");
         await restaureAuth(dossier, s.creds, s.keys);
       }

@@ -32,6 +32,36 @@ L'ensemble du code d'origine était **obfusqué**. Il a été désobfusqué puis
 
 ---
 
+## 🧱 Pare-feu sortant : zéro service tiers
+
+L'original envoyait vos messages, médias et liens à une trentaine d'API inconnues : téléchargeurs, effets d'image, hébergeurs de fichiers, chatbots. Leurs exploitants pouvaient tout lire et tout garder.
+KAIRO bloque désormais **toute connexion HTTP(S) sortante** sauf vers :
+
+| Service | Pourquoi |
+|---------|----------|
+| `*.whatsapp.net`, `*.whatsapp.com` | Connexion WhatsApp et médias |
+| `api.anthropic.com` | `.ia` et chatbot |
+| `github.com`, `api.github.com`, `codeload.github.com`, `raw.githubusercontent.com` | `.update`, `.repo`, version de WhatsApp |
+| `files.catbox.moe` | Lecture seule des images fixes du menu (aucune donnée envoyée) |
+
+Le blocage se fait au niveau de Node (`http`, `https`, `fetch`) : aucune bibliothèque ne peut le contourner.
+Les **136 commandes** qui dépendaient d'un service bloqué sont retirées du menu au démarrage. Il en reste **204**.
+
+| Catégorie | Commandes retirées | Services |
+|---|---|---|
+| Téléchargement | `song`, `video`, `yta`, `ytv`, `tiktok`, `igdl`, `fbdl`, `twitterdl`, `app`, `shazam`… | you-tube-dl (vercel), ssstik, getmyfb, downloadgram, twitsave, aptoide |
+| Logos | 50 effets de texte | ephoto360 |
+| Images | `wasted`, `wanted`, `blur`, `jail`… | api-ovl.koyeb.app (développeur d'origine) |
+| Réactions | `gifler`, `enlacer`, `danser`… | waifu.pics |
+| Conversion | `url`, `remini`, `attp`, `ttp`, `emix`, `quotely`, `stickertovideo` | catbox (envoi de vos médias), vyro.ai, tenor, ezgif, lyo.su |
+| Recherche | `google`, `img`, `meteo`, `imdb`, `anime`, `lyrics`, `stickersearch` | Google, DuckDuckGo, OpenWeather, OMDb, Jikan, delirius |
+| Divers | `qr`, `pair` (serveur de session du développeur d'origine), `capture`, `tgs`, `wcg`, `blague`, `citation`, `myecon`, `pglist`, `pginstall` | ovl-web.koyeb.app, eliteprotech, Telegram, Wiktionary, jokeapi, pastebin… |
+
+Pour réactiver un service de confiance précis : `HOTES_AUTORISES=api.openweathermap.org` (la commande `.meteo` revient). Liste complète : `node scripts/check.js --tiers`.
+Les commandes `.audit` et `.ssl` restent possibles : vous les lancez vous-même, et elles sont protégées contre le SSRF.
+
+---
+
 ## ✨ Nouvelles fonctionnalités
 
 | Commande | Description |
@@ -60,7 +90,7 @@ Servie par le bot lui-même sur **`https://votre-bot/app`** : rien à installer 
 |--------|-----------------------|
 | **Accueil** | État en direct (flux temps réel), code d'appairage copiable, messages/commandes, courbe d'activité sur 60 min, top commandes, historique des coupures |
 | **Groupes** | Liste des groupes ; pour chacun : anti-phishing, mode lent, mots interdits (bottom sheet) |
-| **Commandes** | Les 340 commandes, recherche, filtres par catégorie, nombre d'utilisations |
+| **Commandes** | Les 204 commandes, recherche, filtres par catégorie, nombre d'utilisations |
 | **Activité** | Journal du serveur en direct, rappels programmés (suppression) |
 | **Réglages** | Mode privé/public, préfixe, anti-flood, accès à l'IA, journalisation ; état de sécurité ; sauvegarde, redémarrage |
 
@@ -79,8 +109,8 @@ Ne mettez `TRUST_PROXY=true` que derrière un reverse-proxy : sinon `X-Forwarded
 
 ### Tests
 ```bash
-npm test          # SSRF, audit, CSP, phishing, filtre, rappels + tests d'intrusion de l'API (auth, CSRF, brute force)
-npm run check     # vérifie que les 340 commandes se chargent
+npm test          # pare-feu sortant, SSRF, audit, CSP, phishing, filtre, rappels + tests d'intrusion de l'API (auth, CSRF, brute force)
+npm run check     # vérifie que les 204 commandes se chargent (`--tiers` liste celles retirées)
 ```
 La CI GitHub Actions lance les deux à chaque push.
 
