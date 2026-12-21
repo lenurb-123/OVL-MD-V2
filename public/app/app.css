@@ -349,7 +349,16 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
 .input-long:focus { outline: none; border-color: var(--accent); }
 .r-titre-petit { font-size: 14px; }
 #form-raccourci .r-ligne { align-items: center; gap: 12px; }
-#chips-duree { flex-wrap: wrap; }
+.chips-duree { flex-wrap: wrap; overflow: visible; }
+.ligne-cmd { cursor: pointer; transition: transform var(--snappy-d) var(--snappy), background .2s, border-color .2s; }
+.ligne-cmd:active { transform: scale(.98); background: var(--surface-2); }
+.ligne-cmd:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ligne-cmd.remplacee { border-color: color-mix(in srgb, var(--accent) 45%, var(--ligne)); }
+.ligne-cmd.remplacee .lc-nom { text-decoration: line-through; opacity: .6; }
+.lc-remp { margin-top: 6px; justify-self: start; padding: 4px 10px; border-radius: 99px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font: 600 11.5px var(--f-mono); }
+.cmd-detail { display: grid; gap: 6px; }
+.cmd-detail-desc { margin: 0; font-size: 15.5px; line-height: 1.5; }
+.cmd-detail .reglage { border-bottom: 0; border-top: 1px solid var(--ligne); margin-top: 8px; }
 .contacts { display: grid; gap: 12px; }
 .contacts .recherche { margin: 0; }
 .contacts-barre { display: flex; justify-content: space-between; align-items: center; color: var(--doux); font-size: 13px; }

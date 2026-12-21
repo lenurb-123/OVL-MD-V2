@@ -1,6 +1,6 @@
 // Service worker KAIRO Control : l'interface s'ouvre instantanément, même hors ligne.
 // L'API n'est JAMAIS mise en cache (données sensibles, toujours fraîches).
-const VERSION = "kairo-v3";
+const VERSION = "kairo-v4";
 const COQUILLE = [
   "./", "index.html", "app.css", "app.js", "manifest.webmanifest",
   "icons/kairo.svg", "icons/icon-192.png",

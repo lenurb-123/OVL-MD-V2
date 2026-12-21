@@ -488,6 +488,7 @@ function ouvrirModeration(g) {
 // ---------------------------------------------------------------- Commandes
 let commandes = [], classeActive = "Toutes";
 async function chargerCommandes() {
+  api("/raccourcis").then(v => { vues = v; if (commandes.length) afficherCommandes(); }).catch(() => {});
   if (commandes.length) return;
   squelettes($("#liste-cmd"), 8);
   try {
@@ -529,11 +530,70 @@ function afficherCommandes() {
     const alias = (c.alias || []).filter(a => a && a !== c.nom);
     $(".lc-desc", n).textContent = (c.desc || c.classe || "") + (alias.length ? "  ·  aussi : " + alias.map(a => pre + a).join(", ") : "");
     $(".lc-usage", n).textContent = c.usage ? "×" + nf.format(c.usage) : "";
+    const remp = vues?.actifs?.find(r => r.cmd === c.nom && r.fin > Date.now());
+    const li = n.firstElementChild;
+    if (remp) {
+      li.classList.add("remplacee");
+      const badge = document.createElement("span"); badge.className = "lc-remp";
+      badge.textContent = "remplacée par " + pre + remp.mot + " · " + restant(remp.fin);
+      $(".lc-texte", n).append(badge);
+    }
+    li.addEventListener("click", () => ouvrirCommande(c));
+    li.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ouvrirCommande(c); } });
     frag.append(n);
   });
   ul.append(frag);
 }
 $("#recherche-cmd").addEventListener("input", afficherCommandes);
+
+// Fiche d'une commande : description complète + remplacement temporaire de son nom.
+function ouvrirCommande(c) {
+  const pre = reglages?.modifiables?.PREFIXE ?? ".";
+  const n = $("#tpl-cmd-detail").content.cloneNode(true), racine = n.firstElementChild;
+  const alias = (c.alias || []).filter(a => a && a !== c.nom);
+  $('[data-role="desc"]', racine).textContent = c.desc || "Pas de description.";
+  $('[data-role="meta"]', racine).textContent = [c.classe, alias.length ? "aussi : " + alias.map(a => pre + a).join(", ") : "", c.usage ? "utilisée " + nf.format(c.usage) + " fois" : ""].filter(Boolean).join(" · ");
+  $('[data-role="explication"]', racine).textContent = "Pendant la durée choisie, " + pre + c.nom + " est en pause et seul le nouveau nom fonctionne (sans réaction visible). Ensuite, " + pre + c.nom + " revient tout seul.";
+  let minutes = 60;
+  $$('[data-role="durees"] .chip', racine).forEach(ch => ch.addEventListener("click", () => {
+    minutes = Number(ch.dataset.minutes);
+    $$('[data-role="durees"] .chip', racine).forEach(x => x.setAttribute("aria-selected", String(x === ch)));
+    vibrer(6);
+  }));
+  const dessinerActif = () => {
+    const r = vues?.actifs?.find(x => x.cmd === c.nom && x.fin > Date.now());
+    const bloc = $('[data-role="actif"]', racine), ul = $('[data-role="liste-actif"]', racine);
+    bloc.hidden = !r; vider(ul);
+    if (!r) return;
+    const stop = document.createElement("button");
+    stop.type = "button"; stop.className = "btn btn-secondaire btn-petit"; stop.textContent = "Arrêter";
+    stop.onclick = () => avecChargement(stop, async () => {
+      try {
+        vues.actifs = (await api("/raccourcis/" + encodeURIComponent(r.mot), { methode: "DELETE" })).actifs;
+        dessinerActif(); afficherCommandes(); remplirVues();
+        toast(pre + c.nom + " est de retour");
+      } catch (e) { toast(e.message, "erreur"); }
+    });
+    ul.append(lignePastille(pre + r.mot, "remplace " + pre + c.nom + " · " + restant(r.fin), stop));
+  };
+  dessinerActif();
+  $('[data-role="form"]', racine).addEventListener("submit", e => {
+    e.preventDefault();
+    const btn = $('button[type="submit"]', e.currentTarget), mot = $('[data-role="mot"]', racine).value.trim().toLowerCase().replace(/^[.!#/]+/, "");
+    if (!mot || /\s/.test(mot)) return toast("Un seul mot, sans espace", "erreur");
+    avecChargement(btn, async () => {
+      try {
+        const r = await api("/raccourcis", { methode: "POST", corps: { cmd: c.nom, mot, minutes, sansPrefixe: false } });
+        vues = vues || { prefixe: pre, commandes: [], actifs: [] };
+        vues.actifs = r.actifs;
+        $('[data-role="mot"]', racine).value = "";
+        dessinerActif(); afficherCommandes(); remplirVues();
+        toast(pre + r.raccourci.mot + " remplace " + pre + c.nom + " jusqu'à " + heure(r.raccourci.fin));
+      } catch (ex) { toast(ex.message, "erreur"); }
+    });
+  });
+  ouvrirSheet(pre + c.nom, racine);
+}
 
 // ---------------------------------------------------------------- Activité
 let ongletActivite = "journal";

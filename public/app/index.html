@@ -195,7 +195,7 @@
             <ul id="cmd-vues" class="cmd-vues"></ul>
           </div>
           <div id="vues-actifs" class="reglage reglage-colonne" hidden>
-            <p class="r-titre">Remplacement en cours</p>
+            <p class="r-titre">Remplacements en cours</p>
             <ul id="liste-raccourcis" class="cmd-vues"></ul>
           </div>
           <form id="form-raccourci" class="reglage reglage-colonne">
@@ -206,7 +206,7 @@
               <span class="segment-pastille"></span>
             </div>
             <input id="in-mot" class="input-long" type="text" maxlength="20" placeholder="Mot de remplacement (ex. ok)" autocomplete="off" autocapitalize="none" spellcheck="false" required>
-            <div id="chips-duree" class="chips" role="radiogroup" aria-label="Durée">
+            <div id="chips-duree" class="chips chips-duree" role="radiogroup" aria-label="Durée">
               <button type="button" class="chip" data-minutes="15">15 min</button>
               <button type="button" class="chip" data-minutes="60" aria-selected="true">1 h</button>
               <button type="button" class="chip" data-minutes="360">6 h</button>
@@ -370,7 +370,7 @@
     </button></li>
   </template>
   <template id="tpl-cmd">
-    <li class="ligne-cmd"><span class="lc-emoji"></span><span class="lc-texte"><b class="lc-nom"></b><small class="lc-desc"></small></span><span class="lc-usage"></span></li>
+    <li class="ligne-cmd" role="button" tabindex="0"><span class="lc-emoji"></span><span class="lc-texte"><b class="lc-nom"></b><small class="lc-desc"></small></span><span class="lc-usage"></span></li>
   </template>
   <template id="tpl-moderation">
     <div class="moderation">
@@ -399,6 +399,28 @@
       <ul class="liste liste-contacts" data-role="liste"></ul>
       <p class="aide">Les contacts apparaissent ici dès qu'ils publient un statut ou vous écrivent en privé.</p>
       <button class="btn btn-accent btn-plein" type="button" data-role="enregistrer">Enregistrer</button>
+    </div>
+  </template>
+  <template id="tpl-cmd-detail">
+    <div class="cmd-detail">
+      <p class="cmd-detail-desc" data-role="desc"></p>
+      <p class="r-desc" data-role="meta"></p>
+      <div class="reglage reglage-colonne" data-role="actif" hidden>
+        <p class="r-titre">Remplacement en cours</p>
+        <ul class="cmd-vues" data-role="liste-actif"></ul>
+      </div>
+      <form class="reglage reglage-colonne" data-role="form">
+        <div><p class="r-titre">Remplacer temporairement</p><p class="r-desc" data-role="explication"></p></div>
+        <input class="input-long" type="text" maxlength="20" placeholder="Nouveau nom (ex. test)" autocomplete="off" autocapitalize="none" spellcheck="false" required data-role="mot">
+        <div class="chips chips-duree" role="radiogroup" aria-label="Durée" data-role="durees">
+          <button type="button" class="chip" data-minutes="15">15 min</button>
+          <button type="button" class="chip" data-minutes="60" aria-selected="true">1 h</button>
+          <button type="button" class="chip" data-minutes="360">6 h</button>
+          <button type="button" class="chip" data-minutes="1440">24 h</button>
+          <button type="button" class="chip" data-minutes="10080">7 jours</button>
+        </div>
+        <button class="btn btn-accent btn-plein" type="submit">Activer</button>
+      </form>
     </div>
   </template>
 </body>
