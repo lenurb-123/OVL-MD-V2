@@ -1,6 +1,7 @@
 const {
   WA_CONF
 } = require("../../DataBase/wa_conf");
+const { statutAutorise } = require("../../lib/automatisations");
 async function dl_status(_0x410d39, _0x91d9de, _0x41a1e9, _0x105e33) {
   const _0x2f37bc = await WA_CONF.findOne({
     where: {
@@ -8,7 +9,7 @@ async function dl_status(_0x410d39, _0x91d9de, _0x41a1e9, _0x105e33) {
     }
   });
   if (_0x2f37bc) {
-    if (_0x41a1e9.key.remoteJid === "status@broadcast" && _0x2f37bc.dl_status === "oui") {
+    if (_0x41a1e9.key.remoteJid === "status@broadcast" && _0x2f37bc.dl_status === "oui" && !_0x41a1e9.key.fromMe && (await statutAutorise(_0x41a1e9))) {
       try {
         if (_0x41a1e9.message.extendedTextMessage) {
           await _0x410d39.sendMessage(_0x105e33, {

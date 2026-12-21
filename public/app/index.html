@@ -23,6 +23,7 @@
 <body>
   <svg class="sprite" aria-hidden="true">
     <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-auto" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
     <symbol id="i-groupes" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.8" cy="8" r="2.4"/><path d="M15.5 13.4c2.4.1 4.3 1.7 5 4.6"/></symbol>
     <symbol id="i-commandes" viewBox="0 0 24 24"><path d="m5 8 4 4-4 4M11 17h8"/></symbol>
     <symbol id="i-activite" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></symbol>
@@ -122,6 +123,142 @@
         <ul id="coupures" class="liste"></ul>
       </section>
 
+      <!-- AUTOMATISMES -->
+      <section class="vue" data-vue="auto" aria-label="Automatismes" hidden>
+        <h2 class="titre-vue">Automatismes</h2>
+        <p class="aide intro-auto">Chaque changement s'applique tout de suite, sans redémarrer le bot.</p>
+
+        <h3 class="titre-section"><img class="ico-section" src="icons/3d/1f4f8.webp" alt="" width="26" height="26">Statuts</h3>
+        <div class="carte groupe-reglages">
+          <div class="reglage">
+            <div><p class="r-titre">Voir les statuts</p><p class="r-desc">Le bot les marque comme vus</p></div>
+            <button class="switch" type="button" role="switch" data-auto="statuts.voir" data-nom="Vue des statuts" aria-checked="false"><span></span></button>
+          </div>
+          <div class="reglage">
+            <div><p class="r-titre">Liker les statuts</p><p class="r-desc">Réaction automatique sur chaque statut</p></div>
+            <button class="switch" type="button" role="switch" data-auto="statuts.liker" data-nom="Like des statuts" aria-checked="false"><span></span></button>
+          </div>
+          <div class="reglage reglage-colonne" id="bloc-emojis">
+            <div class="r-ligne"><p class="r-titre">Emoji du like</p><output id="out-emojis" class="r-valeur"></output></div>
+            <div id="emojis-like" class="emojis-choix" role="group" aria-label="Emoji du like"></div>
+            <form id="form-emoji" class="ajout-mot"><input type="text" maxlength="16" placeholder="Autre emoji…" autocomplete="off" aria-label="Ajouter un emoji"><button class="btn btn-accent btn-petit" type="submit">Ajouter</button></form>
+            <p class="r-desc">Plusieurs emoji choisis = un au hasard à chaque statut</p>
+          </div>
+          <div class="reglage">
+            <div><p class="r-titre">Télécharger les statuts</p><p class="r-desc">Vous sont renvoyés en privé</p></div>
+            <button class="switch" type="button" role="switch" data-auto="statuts.telecharger" data-nom="Téléchargement des statuts" aria-checked="false"><span></span></button>
+          </div>
+          <div class="reglage reglage-colonne">
+            <p class="r-titre">Contacts concernés</p>
+            <div class="segment" id="seg-filtre">
+              <button type="button" data-valeur="tous">Tous</button>
+              <button type="button" data-valeur="seulement">Seulement</button>
+              <button type="button" data-valeur="sauf">Tous sauf</button>
+              <span class="segment-pastille"></span>
+            </div>
+            <p id="filtre-desc" class="r-desc"></p>
+            <button id="btn-contacts" class="btn btn-secondaire" type="button">Choisir les contacts</button>
+          </div>
+        </div>
+
+        <h3 class="titre-section"><img class="ico-section" src="icons/3d/1f4ac.webp" alt="" width="26" height="26">Messages</h3>
+        <div class="carte groupe-reglages">
+          <div class="reglage reglage-colonne">
+            <div><p class="r-titre">Présence affichée</p><p class="r-desc">Ce que vos contacts voient quand ils vous écrivent</p></div>
+            <div class="segment" id="seg-presence">
+              <button type="button" data-valeur="rien">Normale</button>
+              <button type="button" data-valeur="enligne">En ligne</button>
+              <button type="button" data-valeur="ecrit">Écrit…</button>
+              <button type="button" data-valeur="enregistre">Audio…</button>
+              <span class="segment-pastille"></span>
+            </div>
+          </div>
+          <div class="reglage">
+            <div><p class="r-titre">Lecture automatique</p><p class="r-desc">Marque les messages reçus comme lus</p></div>
+            <button class="switch" type="button" role="switch" data-auto="messages.lecture" data-nom="Lecture automatique" aria-checked="false"><span></span></button>
+          </div>
+          <div class="reglage">
+            <div><p class="r-titre">Réaction automatique</p><p class="r-desc">Un emoji au hasard sur chaque message</p></div>
+            <button class="switch" type="button" role="switch" data-auto="messages.reaction" data-nom="Réaction automatique" aria-checked="false"><span></span></button>
+          </div>
+          <div class="reglage">
+            <div><p class="r-titre">Anti-appel</p><p class="r-desc">Rejette les appels avec un message</p></div>
+            <button class="switch" type="button" role="switch" data-auto="messages.antiappel" data-nom="Anti-appel" aria-checked="false"><span></span></button>
+          </div>
+        </div>
+
+        <h3 class="titre-section"><img class="ico-section" src="icons/3d/1f440.webp" alt="" width="26" height="26">Vues uniques</h3>
+        <div class="carte groupe-reglages">
+          <div class="reglage reglage-colonne">
+            <p class="r-titre">Commande à utiliser</p>
+            <p class="r-desc">Répondez à une photo, vidéo ou audio « vue unique » avec :</p>
+            <ul id="cmd-vues" class="cmd-vues"></ul>
+          </div>
+          <div id="vues-actifs" class="reglage reglage-colonne" hidden>
+            <p class="r-titre">Remplacement en cours</p>
+            <ul id="liste-raccourcis" class="cmd-vues"></ul>
+          </div>
+          <form id="form-raccourci" class="reglage reglage-colonne">
+            <div><p class="r-titre">Remplacer temporairement</p><p class="r-desc">Un mot discret remplace la commande (sans réaction visible), puis tout revient à la normale</p></div>
+            <div class="segment" id="seg-vv">
+              <button type="button" data-valeur="vv">Dans la discussion</button>
+              <button type="button" data-valeur="vv2">En privé</button>
+              <span class="segment-pastille"></span>
+            </div>
+            <input id="in-mot" class="input-long" type="text" maxlength="20" placeholder="Mot de remplacement (ex. ok)" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+            <div id="chips-duree" class="chips" role="radiogroup" aria-label="Durée">
+              <button type="button" class="chip" data-minutes="15">15 min</button>
+              <button type="button" class="chip" data-minutes="60" aria-selected="true">1 h</button>
+              <button type="button" class="chip" data-minutes="360">6 h</button>
+              <button type="button" class="chip" data-minutes="1440">24 h</button>
+              <button type="button" class="chip" data-minutes="10080">7 jours</button>
+            </div>
+            <div class="r-ligne">
+              <div><p class="r-titre r-titre-petit">Sans préfixe</p><p class="r-desc">Taper juste le mot en réponse à la vue unique</p></div>
+              <button id="sw-sans-prefixe" class="switch" type="button" role="switch" aria-checked="true"><span></span></button>
+            </div>
+            <button class="btn btn-accent btn-plein" type="submit">Activer le remplacement</button>
+          </form>
+        </div>
+
+        <h3 class="titre-section"><img class="ico-section" src="icons/3d/1f5d1.webp" alt="" width="26" height="26">Anti-suppression</h3>
+        <div class="carte groupe-reglages">
+          <div class="reglage">
+            <div><p class="r-titre">Récupérer les messages supprimés</p><p class="r-desc">Quand quelqu'un supprime un message, le bot le renvoie</p></div>
+            <button class="switch" type="button" role="switch" data-auto="antisuppression.actif" data-nom="Anti-suppression" aria-checked="false"><span></span></button>
+          </div>
+          <div class="reglage reglage-colonne">
+            <p class="r-titre">Surveiller</p>
+            <div id="chips-suppr" class="chips">
+              <button type="button" class="chip" data-type="pm">Privé</button>
+              <button type="button" class="chip" data-type="gc">Groupes</button>
+              <button type="button" class="chip" data-type="status">Statuts</button>
+            </div>
+          </div>
+          <div class="reglage reglage-colonne">
+            <p class="r-titre">Renvoyer le message</p>
+            <div class="segment" id="seg-suppr-dest">
+              <button type="button" data-valeur="pv">À moi en privé</button>
+              <button type="button" data-valeur="org">Dans la discussion</button>
+              <span class="segment-pastille"></span>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="titre-section"><img class="ico-section" src="icons/3d/1f916.webp" alt="" width="26" height="26">Chatbot IA</h3>
+        <div class="carte groupe-reglages">
+          <div class="reglage">
+            <div><p class="r-titre">Répondre en privé</p><p class="r-desc">L'IA répond aux messages privés</p></div>
+            <button class="switch" type="button" role="switch" data-auto="chatbot.prive" data-nom="Chatbot en privé" aria-checked="false"><span></span></button>
+          </div>
+          <div class="reglage">
+            <div><p class="r-titre">Répondre dans les groupes</p><p class="r-desc">L'IA répond dans tous les groupes</p></div>
+            <button class="switch" type="button" role="switch" data-auto="chatbot.groupes" data-nom="Chatbot en groupe" aria-checked="false"><span></span></button>
+          </div>
+        </div>
+        <p id="chatbot-aide" class="aide" hidden>⚠️ Clé ANTHROPIC_API_KEY absente : ajoutez-la dans les variables Railway pour que le chatbot réponde.</p>
+      </section>
+
       <!-- GROUPES -->
       <section class="vue" data-vue="groupes" aria-label="Groupes" hidden>
         <h2 class="titre-vue">Groupes</h2>
@@ -203,6 +340,7 @@
     <nav class="tabbar" aria-label="Navigation">
       <span class="tab-indicateur" aria-hidden="true"></span>
       <button type="button" class="tab" data-cible="accueil" aria-current="page"><svg><use href="#i-accueil"/></svg><span>Accueil</span></button>
+      <button type="button" class="tab" data-cible="auto"><svg><use href="#i-auto"/></svg><span>Auto</span></button>
       <button type="button" class="tab" data-cible="groupes"><svg><use href="#i-groupes"/></svg><span>Groupes</span></button>
       <button type="button" class="tab" data-cible="commandes"><svg><use href="#i-commandes"/></svg><span>Commandes</span></button>
       <button type="button" class="tab" data-cible="activite"><svg><use href="#i-activite"/></svg><span>Activité</span></button>
@@ -251,6 +389,16 @@
       </div>
       <p class="aide avertissement-admin" hidden>⚠️ Le bot n'est pas admin de ce groupe : il signalera les messages sans pouvoir les supprimer.</p>
       <button class="btn btn-accent btn-plein" type="button" data-action="enregistrer">Enregistrer</button>
+    </div>
+  </template>
+  <template id="tpl-contacts">
+    <div class="contacts">
+      <label class="recherche"><svg><use href="#i-recherche"/></svg><input type="search" placeholder="Nom ou numéro" data-role="recherche"></label>
+      <form class="ajout-mot" data-role="ajout"><input type="tel" inputmode="tel" maxlength="24" placeholder="Ajouter un numéro (ex. 22990000000)" autocomplete="off"><button class="btn btn-accent btn-petit" type="submit">Ajouter</button></form>
+      <div class="contacts-barre"><span data-role="compte"></span><button type="button" class="lien" data-role="aucun">Tout décocher</button></div>
+      <ul class="liste liste-contacts" data-role="liste"></ul>
+      <p class="aide">Les contacts apparaissent ici dès qu'ils publient un statut ou vous écrivent en privé.</p>
+      <button class="btn btn-accent btn-plein" type="button" data-role="enregistrer">Enregistrer</button>
     </div>
   </template>
 </body>

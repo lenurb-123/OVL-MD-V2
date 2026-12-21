@@ -214,7 +214,12 @@ async function message_upsert(_0x25bbcb, _0x4802aa) {
       compterCommande(_0x22bc0c.nom_cmd);
       await _0x22bc0c.fonction(_0x1c4748, _0x4802aa, _0x4bce85);
     };
-    if (_0x29516c) {
+    // Mots de remplacement temporaires (réglés dans l'application) : ils déclenchent la commande
+    // sans réaction visible, et la commande d'origine est en pause jusqu'à l'échéance.
+    const raccourci = await require("../lib/raccourcis").resoudre({ avecPrefixe: _0x29516c, nom: _0x18c1ab, texte: _0x26c11c, cite: _0x2c7ab4 }).catch(() => ({ commande: null, bloquee: false }));
+    if (raccourci.commande) {
+      await _0x5b9e26(raccourci.commande, true);
+    } else if (_0x29516c && !raccourci.bloquee) {
       const _0x295786 = evt.cmd.find(_0x408db9 => _0x408db9.nom_cmd === _0x18c1ab || _0x408db9.alias?.includes(_0x18c1ab));
       if (_0x295786) {
         await _0x5b9e26(_0x295786);
@@ -235,6 +240,7 @@ async function message_upsert(_0x25bbcb, _0x4802aa) {
       }
     }
     rankAndLevelUp(_0x4802aa, _0x1c4748, _0x26c11c, _0x5cab86, _0x5155c7, config, _0x315eed);
+    require("../lib/automatisations").memoriser(_0x315eed, _0x5cab86);
     presence(_0x4802aa, _0x1c4748);
     lecture_status(_0x4802aa, _0x315eed, _0x1c4748);
     like_status(_0x4802aa, _0x315eed, _0x1c4748, _0x30b220, _0x5cab86);

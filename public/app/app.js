@@ -12,7 +12,7 @@ let csrf = null;
 let flux = null;
 let dernierEtat = null;
 let reglages = null;
-const ORDRE = ["accueil", "groupes", "commandes", "activite", "reglages"];
+const ORDRE = ["accueil", "auto", "groupes", "commandes", "activite", "reglages"];
 const PALIERS_LENT = [0, 5, 10, 30, 60, 300, 900, 3600];
 
 // ---------------------------------------------------------------- API
@@ -271,7 +271,7 @@ function transition(maj, sens) {
 }
 
 let vueActive = "accueil";
-const chargeurs = { groupes: chargerGroupes, commandes: chargerCommandes, activite: chargerActivite, reglages: chargerReglages };
+const chargeurs = { auto: chargerAuto, groupes: chargerGroupes, commandes: chargerCommandes, activite: chargerActivite, reglages: chargerReglages };
 
 function allerVers(cible) {
   if (cible === vueActive) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -293,7 +293,7 @@ $$(".tab").forEach(t => t.addEventListener("click", () => allerVers(t.dataset.ci
 (() => {
   let x0 = null, y0 = 0;
   $("#vues").addEventListener("touchstart", e => {
-    if (e.target.closest("input, .chips, .segment")) return;
+    if (e.target.closest("input, .chips, .segment, .emojis-choix")) return;
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
   }, { passive: true });
   $("#vues").addEventListener("touchend", e => {
@@ -353,7 +353,7 @@ $(".sheet-panneau").tabIndex = -1;
   const panneau = $(".sheet-panneau");
   let y0 = null, dy = 0, t0 = 0;
   panneau.addEventListener("touchstart", e => {
-    if (panneau.scrollTop > 0 || e.target.closest("input, .chips-mots")) return;
+    if (panneau.scrollTop > 0 || e.target.closest("input, .chips-mots, .liste-contacts")) return;
     y0 = e.touches[0].clientY; dy = 0; t0 = Date.now();
     sheet.classList.add("glisse");
   }, { passive: true });
@@ -525,7 +525,9 @@ function afficherCommandes() {
     n.firstElementChild.style.setProperty("--i", i);
     $(".lc-emoji", n).append(icone3d(c.react, 26));
     $(".lc-nom", n).textContent = (reglages?.modifiables?.PREFIXE ?? ".") + c.nom;
-    $(".lc-desc", n).textContent = c.desc || c.classe || "";
+    const pre = reglages?.modifiables?.PREFIXE ?? ".";
+    const alias = (c.alias || []).filter(a => a && a !== c.nom);
+    $(".lc-desc", n).textContent = (c.desc || c.classe || "") + (alias.length ? "  ·  aussi : " + alias.map(a => pre + a).join(", ") : "");
     $(".lc-usage", n).textContent = c.usage ? "×" + nf.format(c.usage) : "";
     frag.append(n);
   });
@@ -591,6 +593,280 @@ function icone(id) {
   const ns = "http://www.w3.org/2000/svg", s = document.createElementNS(ns, "svg"), u = document.createElementNS(ns, "use");
   u.setAttribute("href", "#" + id); s.append(u); return s;
 }
+
+// ---------------------------------------------------------------- Automatismes
+let auto = null;
+const PALETTE_LIKE = ["💚", "❤️", "🔥", "😍", "🥰", "😂", "🤣", "👍", "👏", "🙏", "💯", "✨", "😎", "🤩", "😮", "💙", "💜", "🧡", "💛", "🫶", "💪", "🌹"];
+const formatNumero = n => "+" + n;
+
+async function chargerAuto() {
+  try {
+    auto = await api("/automatisations");
+    remplirAuto();
+  } catch (e) { toast(e.message, "erreur"); }
+  chargerVues();
+}
+
+// ---- Vues uniques : commandes + mot de remplacement temporaire
+let vues = null, cmdVue = "vv", dureeVue = 60, tVues;
+async function chargerVues() {
+  try { vues = await api("/raccourcis"); remplirVues(); } catch (e) { toast(e.message, "erreur"); }
+}
+function lignePastille(texte, desc, action) {
+  const li = document.createElement("li");
+  const code = document.createElement("code"); code.className = "cmd-code"; code.textContent = texte;
+  const d = document.createElement("span"); d.className = "r-desc"; d.textContent = desc;
+  const t = document.createElement("span"); t.className = "cmd-texte"; t.append(code, d);
+  li.append(t);
+  if (action) li.append(action);
+  return li;
+}
+function remplirVues() {
+  if (!vues) return;
+  const p = vues.prefixe, actifs = vues.actifs;
+  const ul = $("#cmd-vues");
+  vider(ul);
+  vues.commandes.forEach(c => {
+    const remplace = actifs.find(r => r.cmd === c.nom);
+    const copier = document.createElement("button");
+    copier.type = "button"; copier.className = "btn-icone"; copier.setAttribute("aria-label", "Copier " + p + c.nom);
+    copier.append(icone("i-copier"));
+    copier.onclick = async () => { try { await navigator.clipboard.writeText(p + c.nom); toast("Copié : " + p + c.nom); } catch { toast("Copie impossible", "erreur"); } };
+    const desc = (c.nom === "vv" ? "La renvoie dans la discussion" : "Vous l'envoie en privé") + (remplace ? " · en pause, remplacée par « " + remplace.mot + " »" : "");
+    const li = lignePastille(p + c.nom, desc, copier);
+    if (remplace) li.classList.add("en-pause");
+    ul.append(li);
+  });
+  const ula = $("#liste-raccourcis");
+  vider(ula);
+  $("#vues-actifs").hidden = !actifs.length;
+  actifs.forEach(r => {
+    const stop = document.createElement("button");
+    stop.type = "button"; stop.className = "btn btn-secondaire btn-petit"; stop.textContent = "Arrêter";
+    stop.onclick = () => avecChargement(stop, async () => {
+      try { vues.actifs = (await api("/raccourcis/" + encodeURIComponent(r.mot), { methode: "DELETE" })).actifs; remplirVues(); toast(p + r.cmd + " est de retour"); }
+      catch (e) { toast(e.message, "erreur"); }
+    });
+    const mot = r.sansPrefixe ? r.mot + "  ou  " + p + r.mot : p + r.mot;
+    const li = lignePastille(mot, "remplace " + p + r.cmd + " · " + restant(r.fin), stop);
+    li.dataset.fin = r.fin;
+    ula.append(li);
+  });
+  choisirSegment($("#seg-vv"), cmdVue);
+  clearInterval(tVues);
+  if (actifs.length) tVues = setInterval(() => {
+    if (vues.actifs.some(r => r.fin <= Date.now())) return chargerVues();
+    $$("#liste-raccourcis li").forEach((li, i) => { const r = vues.actifs[i]; if (r) $(".r-desc", li).textContent = "remplace " + vues.prefixe + r.cmd + " · " + restant(r.fin); });
+  }, 15000);
+}
+function restant(fin) {
+  const ms = fin - Date.now();
+  if (ms <= 0) return "terminé";
+  return "encore " + duree(Math.max(60000, ms)) + " (jusqu'à " + (ms > 86400000 ? dateCourte(fin) : heure(fin)) + ")";
+}
+$$("#seg-vv button").forEach(b => b.addEventListener("click", () => { cmdVue = b.dataset.valeur; choisirSegment($("#seg-vv"), cmdVue); vibrer(6); }));
+$$("#chips-duree .chip").forEach(c => c.addEventListener("click", () => {
+  dureeVue = Number(c.dataset.minutes);
+  $$("#chips-duree .chip").forEach(x => x.setAttribute("aria-selected", String(x === c)));
+  vibrer(6);
+}));
+$("#sw-sans-prefixe").addEventListener("click", e => {
+  const sw = e.currentTarget; sw.setAttribute("aria-checked", String(sw.getAttribute("aria-checked") !== "true")); vibrer(8);
+});
+$("#form-raccourci").addEventListener("submit", e => {
+  e.preventDefault();
+  const btn = $('button[type="submit"]', e.currentTarget), mot = $("#in-mot").value.trim().toLowerCase();
+  if (!mot || /\s/.test(mot)) return toast("Un seul mot, sans espace", "erreur");
+  avecChargement(btn, async () => {
+    try {
+      const r = await api("/raccourcis", { methode: "POST", corps: { cmd: cmdVue, mot, minutes: dureeVue, sansPrefixe: $("#sw-sans-prefixe").getAttribute("aria-checked") === "true" } });
+      vues.actifs = r.actifs;
+      $("#in-mot").value = "";
+      remplirVues();
+      toast("« " + r.raccourci.mot + " » remplace " + vues.prefixe + r.raccourci.cmd + " jusqu'à " + heure(r.raccourci.fin));
+    } catch (ex) { toast(ex.message, "erreur"); }
+  });
+});
+
+async function patchAuto(corps, message) {
+  try {
+    const r = await api("/automatisations", { methode: "PATCH", corps });
+    auto = r.automatisations;
+    remplirAuto();
+    if (message) toast(message);
+    return true;
+  } catch (e) { toast(e.message, "erreur"); remplirAuto(); return false; }
+}
+
+const valeurAuto = chemin => chemin.split(".").reduce((o, k) => o?.[k], auto);
+
+function remplirAuto() {
+  if (!auto) return;
+  $$("[data-auto]").forEach(sw => sw.setAttribute("aria-checked", String(Boolean(valeurAuto(sw.dataset.auto)))));
+  choisirSegment($("#seg-presence"), auto.messages.presence);
+  choisirSegment($("#seg-filtre"), auto.statuts.filtre.mode);
+  choisirSegment($("#seg-suppr-dest"), auto.antisuppression.destination);
+  $$("#chips-suppr .chip").forEach(c => c.setAttribute("aria-selected", String(auto.antisuppression.types.includes(c.dataset.type))));
+  $("#chips-suppr").classList.toggle("inactif", !auto.antisuppression.actif);
+  $("#seg-suppr-dest").classList.toggle("inactif", !auto.antisuppression.actif);
+  $("#bloc-emojis").classList.toggle("inactif", !auto.statuts.liker);
+  $("#chatbot-aide").hidden = auto.chatbot.iaConfiguree;
+  dessinerEmojis();
+  const f = auto.statuts.filtre, n = f.numeros.length;
+  $("#filtre-desc").textContent = f.mode === "tous" ? "Vue, like et téléchargement s'appliquent aux statuts de tout le monde."
+    : f.mode === "seulement" ? (n ? "Uniquement les statuts de " + n + " contact" + (n > 1 ? "s" : "") + " choisi" + (n > 1 ? "s" : "") + "." : "⚠️ Aucun contact choisi : aucun statut ne sera vu ni liké.")
+    : (n ? "Tout le monde sauf " + n + " contact" + (n > 1 ? "s" : "") + " exclu" + (n > 1 ? "s" : "") + "." : "Aucun contact exclu pour l'instant.");
+  $("#btn-contacts").textContent = n ? "Choisir les contacts · " + n + " sélectionné" + (n > 1 ? "s" : "") : "Choisir les contacts";
+  requestAnimationFrame(() => $$("[data-vue=auto] .segment").forEach(placerPastille));
+}
+
+function dessinerEmojis() {
+  const box = $("#emojis-like"), choisis = auto.statuts.emojis;
+  vider(box);
+  [...new Set([...PALETTE_LIKE, ...choisis])].forEach(e => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "emoji-choix";
+    b.setAttribute("aria-pressed", String(choisis.includes(e)));
+    b.setAttribute("aria-label", e);
+    b.append(icone3d(e, 30));
+    b.addEventListener("click", () => basculerEmoji(e));
+    box.append(b);
+  });
+  $("#out-emojis").textContent = choisis.length > 1 ? choisis.length + " au hasard" : choisis[0] || "";
+}
+
+let tEmojis;
+function basculerEmoji(e) {
+  let liste = [...auto.statuts.emojis];
+  if (liste.includes(e)) {
+    if (liste.length === 1) return toast("Gardez au moins un emoji", "erreur");
+    liste = liste.filter(x => x !== e);
+  } else {
+    if (liste.length >= 12) return toast("12 emoji maximum", "erreur");
+    liste.push(e);
+  }
+  vibrer(6);
+  auto.statuts.emojis = liste;
+  dessinerEmojis();
+  clearTimeout(tEmojis);
+  tEmojis = setTimeout(() => patchAuto({ statuts: { emojis: liste } }, "Emoji du like : " + liste.join(" ")), 700);
+}
+
+$("#form-emoji").addEventListener("submit", e => {
+  e.preventDefault();
+  const inp = $("input", e.currentTarget);
+  const graphemes = "Segmenter" in Intl ? [...new Intl.Segmenter("fr", { granularity: "grapheme" }).segment(inp.value.trim())].map(x => x.segment) : [...inp.value.trim()];
+  const nouveaux = graphemes.filter(g => /\p{Extended_Pictographic}/u.test(g) && !/[\x00-\x7f]/.test(g));
+  inp.value = "";
+  if (!nouveaux.length) return toast("Entrez un emoji", "erreur");
+  const liste = [...new Set([...auto.statuts.emojis, ...nouveaux])].slice(0, 12);
+  auto.statuts.emojis = liste;
+  dessinerEmojis();
+  patchAuto({ statuts: { emojis: liste } }, "Emoji ajouté");
+});
+
+$$("[data-auto]").forEach(sw => sw.addEventListener("click", () => {
+  if (!auto) return;
+  const [section, cle] = sw.dataset.auto.split(".");
+  const v = sw.getAttribute("aria-checked") !== "true";
+  sw.setAttribute("aria-checked", String(v)); vibrer(8);
+  patchAuto({ [section]: { [cle]: v } }, sw.dataset.nom + (v ? " activé" : " désactivé"));
+}));
+
+const NOMS_PRESENCE = { rien: "normale", enligne: "en ligne", ecrit: "en train d'écrire", enregistre: "en train d'enregistrer" };
+$$("#seg-presence button").forEach(b => b.addEventListener("click", () => {
+  const v = b.dataset.valeur;
+  if (!auto || v === auto.messages.presence) return;
+  choisirSegment($("#seg-presence"), v); vibrer(8);
+  patchAuto({ messages: { presence: v } }, "Présence : " + NOMS_PRESENCE[v]);
+}));
+$$("#seg-filtre button").forEach(b => b.addEventListener("click", () => {
+  const v = b.dataset.valeur;
+  if (!auto || v === auto.statuts.filtre.mode) return;
+  choisirSegment($("#seg-filtre"), v); vibrer(8);
+  patchAuto({ statuts: { filtre: { mode: v, numeros: auto.statuts.filtre.numeros } } }, v === "tous" ? "Statuts : tout le monde" : v === "seulement" ? "Statuts : contacts choisis seulement" : "Statuts : tous sauf les contacts exclus");
+}));
+$$("#seg-suppr-dest button").forEach(b => b.addEventListener("click", () => {
+  const v = b.dataset.valeur;
+  if (!auto || v === auto.antisuppression.destination) return;
+  choisirSegment($("#seg-suppr-dest"), v); vibrer(8);
+  patchAuto({ antisuppression: { destination: v } }, v === "pv" ? "Messages supprimés renvoyés en privé" : "Messages supprimés renvoyés dans la discussion");
+}));
+$$("#chips-suppr .chip").forEach(c => c.addEventListener("click", () => {
+  if (!auto) return;
+  const t = c.dataset.type, types = new Set(auto.antisuppression.types);
+  if (types.has(t)) { if (types.size === 1) return toast("Gardez au moins un type", "erreur"); types.delete(t); } else types.add(t);
+  vibrer(6);
+  patchAuto({ antisuppression: { types: [...types] } }, "Anti-suppression mise à jour");
+}));
+
+// Feuille « Choisir les contacts »
+$("#btn-contacts").addEventListener("click", async () => {
+  if (!auto) return;
+  const n = $("#tpl-contacts").content.cloneNode(true), racine = n.firstElementChild;
+  const choisis = new Set(auto.statuts.filtre.numeros);
+  let contacts = [];
+  const ul = $('[data-role="liste"]', racine), recherche = $('[data-role="recherche"]', racine);
+  const majCompte = () => { $('[data-role="compte"]', racine).textContent = choisis.size + " sélectionné" + (choisis.size > 1 ? "s" : ""); };
+
+  const dessiner = () => {
+    vider(ul);
+    const q = recherche.value.trim().toLowerCase(), qn = q.replace(/[^0-9]/g, "");
+    const connus = new Set(contacts.map(c => c.numero));
+    const manuels = [...choisis].filter(x => !connus.has(x)).map(numero => ({ numero, nom: null, statuts: 0, messages: 0, manuel: true }));
+    const liste = [...manuels, ...contacts].filter(c => !q || (c.nom || "").toLowerCase().includes(q) || (qn && c.numero.includes(qn)));
+    if (!liste.length) return ligneVide(ul, contacts.length ? "Aucun contact ne correspond" : "Aucun contact pour l'instant : ajoutez un numéro ci-dessus", "👥");
+    const frag = document.createDocumentFragment();
+    liste.slice(0, 300).forEach((c, i) => {
+      const li = document.createElement("li");
+      li.style.setProperty("--i", Math.min(i, 12));
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "ligne-contact";
+      b.setAttribute("role", "checkbox");
+      b.setAttribute("aria-checked", String(choisis.has(c.numero)));
+      const av = document.createElement("span"); av.className = "avatar";
+      av.textContent = [...(c.nom || "").trim()][0]?.toUpperCase() || "#";
+      av.style.setProperty("--av", couleur(c.numero));
+      const t = document.createElement("span"); t.className = "lg-texte";
+      const nom = document.createElement("b"); nom.className = "lg-nom"; nom.textContent = c.nom || formatNumero(c.numero);
+      const meta = document.createElement("small"); meta.className = "lg-meta";
+      meta.textContent = (c.nom ? formatNumero(c.numero) + " · " : "") + (c.manuel ? "ajouté à la main" : [c.statuts ? c.statuts + " statut" + (c.statuts > 1 ? "s" : "") : "", c.messages ? c.messages + " message" + (c.messages > 1 ? "s" : "") : ""].filter(Boolean).join(" · "));
+      t.append(nom, meta);
+      const coche = document.createElement("span"); coche.className = "coche"; coche.setAttribute("aria-hidden", "true");
+      b.append(av, t, coche);
+      b.addEventListener("click", () => {
+        if (choisis.has(c.numero)) choisis.delete(c.numero); else choisis.add(c.numero);
+        b.setAttribute("aria-checked", String(choisis.has(c.numero)));
+        vibrer(5); majCompte();
+      });
+      li.append(b); frag.append(li);
+    });
+    ul.append(frag);
+  };
+
+  recherche.addEventListener("input", dessiner);
+  $('[data-role="ajout"]', racine).addEventListener("submit", e => {
+    e.preventDefault();
+    const inp = $("input", e.currentTarget), num = inp.value.replace(/[^0-9]/g, "");
+    if (!/^[0-9]{6,20}$/.test(num)) return toast("Numéro invalide : indicatif + numéro, ex. 22990000000", "erreur");
+    choisis.add(num); inp.value = ""; recherche.value = "";
+    majCompte(); dessiner(); toast(formatNumero(num) + " ajouté");
+  });
+  $('[data-role="aucun"]', racine).addEventListener("click", () => { choisis.clear(); majCompte(); dessiner(); });
+  const btn = $('[data-role="enregistrer"]', racine);
+  btn.addEventListener("click", () => avecChargement(btn, async () => {
+    const mode = auto.statuts.filtre.mode === "tous" && choisis.size ? "seulement" : auto.statuts.filtre.mode;
+    const ok = await patchAuto({ statuts: { filtre: { mode, numeros: [...choisis] } } },
+      choisis.size + " contact" + (choisis.size > 1 ? "s" : "") + " enregistré" + (choisis.size > 1 ? "s" : "") + (mode !== auto.statuts.filtre.mode ? " · mode « Seulement »" : ""));
+    if (ok) fermerSheet();
+  }));
+
+  majCompte();
+  squelettes(ul, 6);
+  ouvrirSheet("Contacts des statuts", racine);
+  try { contacts = await api("/contacts"); } catch (e) { toast(e.message, "erreur"); }
+  dessiner();
+});
 
 // ---------------------------------------------------------------- Réglages
 async function patch(corps, message) {
