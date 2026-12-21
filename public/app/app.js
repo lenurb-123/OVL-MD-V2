@@ -188,10 +188,29 @@ function dessinerSpark(h, animer) {
 }
 
 function vider(el) { while (el.firstChild) el.firstChild.remove(); }
-function ligneVide(el, texte) {
+
+// Icônes 3D (Fluent Emoji 3D, licence MIT) : un emoji -> une image WebP auto-hébergée.
+// Si l'icône n'existe pas (nouvelle commande…), on affiche l'emoji d'origine.
+const code3d = e => [...e].map(c => c.codePointAt(0).toString(16)).filter(h => h !== "fe0f").join("-");
+function icone3d(emoji, taille = 28) {
+  if (!emoji) { const s = document.createElement("span"); s.textContent = "•"; return s; }
+  const img = new Image(taille, taille);
+  img.className = "ico3d";
+  img.alt = "";
+  img.decoding = "async";
+  img.loading = "lazy";
+  img.src = "icons/3d/" + code3d(emoji) + ".webp";
+  img.addEventListener("error", () => { const s = document.createElement("span"); s.textContent = emoji; img.replaceWith(s); }, { once: true });
+  return img;
+}
+
+function ligneVide(el, texte, emoji) {
   const li = document.createElement("li");
-  li.className = "vide";
-  li.textContent = texte;
+  li.className = "vide" + (emoji ? " vide-illustre" : "");
+  if (emoji) li.append(icone3d(emoji, 56));
+  const t = document.createElement("span");
+  t.textContent = texte;
+  li.append(t);
   el.append(li);
 }
 
@@ -202,7 +221,7 @@ function remplirTop(top) {
   signatureTop = sig;
   const ol = $("#top");
   vider(ol);
-  if (!top.length) return ligneVide(ol, "Aucune commande utilisée pour l'instant");
+  if (!top.length) return ligneVide(ol, "Aucune commande utilisée pour l'instant", "🏆");
   const max = top[0][1];
   top.forEach(([nom, n], i) => {
     const li = document.createElement("li");
@@ -225,7 +244,7 @@ function remplirCoupures(liste) {
   signatureCoupures = sig;
   const ul = $("#coupures");
   vider(ul);
-  if (!liste.length) return ligneVide(ul, "Aucune coupure depuis le démarrage 🎉");
+  if (!liste.length) return ligneVide(ul, "Aucune coupure depuis le démarrage", "🎉");
   liste.forEach((c, i) => {
     const li = document.createElement("li");
     li.className = "ligne-simple";
@@ -390,7 +409,7 @@ function afficherGroupes() {
   const ul = $("#liste-groupes"), q = $("#recherche-groupes").value.trim().toLowerCase();
   vider(ul);
   const liste = groupes.filter(g => g.nom.toLowerCase().includes(q));
-  if (!liste.length) return ligneVide(ul, groupes.length ? "Aucun groupe ne correspond" : "Le bot n'est dans aucun groupe");
+  if (!liste.length) return ligneVide(ul, groupes.length ? "Aucun groupe ne correspond" : "Le bot n'est dans aucun groupe", "👥");
   const tpl = $("#tpl-groupe");
   liste.forEach((g, i) => {
     const n = tpl.content.cloneNode(true), li = n.firstElementChild;
@@ -499,12 +518,12 @@ function afficherCommandes() {
     .filter(c => classeActive === "Toutes" || (c.classe || "Autre") === classeActive)
     .filter(c => !q || c.nom.toLowerCase().includes(q) || (c.desc || "").toLowerCase().includes(q) || (c.alias || []).some(a => a.toLowerCase().includes(q)))
     .sort((a, b) => b.usage - a.usage || a.nom.localeCompare(b.nom));
-  if (!liste.length) return ligneVide(ul, "Aucune commande");
+  if (!liste.length) return ligneVide(ul, "Aucune commande", "🔍");
   const tpl = $("#tpl-cmd"), frag = document.createDocumentFragment();
   liste.slice(0, 250).forEach((c, i) => {
     const n = tpl.content.cloneNode(true);
     n.firstElementChild.style.setProperty("--i", i);
-    $(".lc-emoji", n).textContent = c.react || "•";
+    $(".lc-emoji", n).append(icone3d(c.react, 26));
     $(".lc-nom", n).textContent = (reglages?.modifiables?.PREFIXE ?? ".") + c.nom;
     $(".lc-desc", n).textContent = c.desc || c.classe || "";
     $(".lc-usage", n).textContent = c.usage ? "×" + nf.format(c.usage) : "";
@@ -532,7 +551,7 @@ async function chargerActivite() {
     try {
       const logs = await api("/journal");
       vider(ul);
-      if (!logs.length) return ligneVide(ul, "Journal vide");
+      if (!logs.length) return ligneVide(ul, "Journal vide", "📝");
       logs.forEach((l, i) => {
         const li = document.createElement("li");
         li.dataset.niveau = l.niveau;
@@ -547,7 +566,7 @@ async function chargerActivite() {
     try {
       const liste = await api("/rappels");
       vider(ul);
-      if (!liste.length) return ligneVide(ul, "Aucun rappel programmé");
+      if (!liste.length) return ligneVide(ul, "Aucun rappel programmé", "⏰");
       liste.forEach((r, i) => {
         const li = document.createElement("li");
         li.className = "ligne-simple";
@@ -604,16 +623,16 @@ function remplirReglages() {
   const ul = $("#securite");
   vider(ul);
   const lignes = [
-    ["Exécution de code (eval)", l.ENABLE_EVAL ? "Activée" : "Désactivée", !l.ENABLE_EVAL],
-    ["Plugins externes", l.ENABLE_PLUGINS ? "Activés" : "Désactivés", !l.ENABLE_PLUGINS],
-    ["Base de données", l.BASE, true],
-    ["Assistant IA", l.IA || "Non configuré", true],
-    ["Sauvegarde auto", l.BACKUP_INTERVAL_H ? "Toutes les " + l.BACKUP_INTERVAL_H + " h" : "Désactivée", Boolean(l.BACKUP_INTERVAL_H)],
-    ["Derrière un proxy", l.TRUST_PROXY ? "Oui" : "Non", true]
+    ["Exécution de code (eval)", l.ENABLE_EVAL ? "Activée" : "Désactivée", !l.ENABLE_EVAL, "⚙️"],
+    ["Plugins externes", l.ENABLE_PLUGINS ? "Activés" : "Désactivés", !l.ENABLE_PLUGINS, "🔌"],
+    ["Base de données", l.BASE, true, "🗄️"],
+    ["Assistant IA", l.IA || "Non configuré", true, "🤖"],
+    ["Sauvegarde auto", l.BACKUP_INTERVAL_H ? "Toutes les " + l.BACKUP_INTERVAL_H + " h" : "Désactivée", Boolean(l.BACKUP_INTERVAL_H), "💾"],
+    ["Derrière un proxy", l.TRUST_PROXY ? "Oui" : "Non", true, "🌐"]
   ];
-  lignes.forEach(([k, v, ok]) => {
+  lignes.forEach(([k, v, ok, emoji]) => {
     const li = document.createElement("li");
-    const a = document.createElement("span"); a.textContent = k;
+    const a = document.createElement("span"); a.className = "sec-nom"; a.append(icone3d(emoji, 24), document.createTextNode(k));
     const b = document.createElement("span"); b.className = ok ? "etat-ok" : "etat-risque"; b.textContent = v;
     li.append(a, b); ul.append(li);
   });
