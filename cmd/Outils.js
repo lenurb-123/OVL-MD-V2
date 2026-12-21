@@ -23,16 +23,15 @@ const {
 const AdmZip = require("adm-zip");
 const os = require("os");
 const pkg = require("../package");
-function stylize(_0x19c5e9) {
-  const _0x5825ca = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
-  const _0x206c9b = "0123456789";
-  return _0x19c5e9.split("").map(_0x187707 => {
-    const _0x2aa9f5 = _0x5825ca.indexOf(_0x187707);
-    if (_0x2aa9f5 !== -1) {
-      return _0x206c9b[_0x2aa9f5];
-    } else {
-      return _0x187707;
-    }
+// Police « monospace » Unicode : A-Z, a-z et 0-9 deviennent leurs équivalents
+// mathématiques (𝙰…𝚉, 𝚊…𝚣, 𝟶…𝟿) ; les accents, emoji et symboles restent intacts.
+function stylize(texte) {
+  return Array.from(String(texte), c => {
+    const n = c.codePointAt(0);
+    if (n >= 65 && n <= 90) return String.fromCodePoint(0x1D670 + n - 65);
+    if (n >= 97 && n <= 122) return String.fromCodePoint(0x1D68A + n - 97);
+    if (n >= 48 && n <= 57) return String.fromCodePoint(0x1D7F6 + n - 48);
+    return c;
   }).join("");
 }
 const contextInfo = {
