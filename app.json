@@ -1,9 +1,15 @@
 {
   "name": "OVL-MD-V2",
   "description": "Bot WhatsApp Multi-Device basé sur Baileys",
-  "keywords": ["Ainz", "OVL-MD-V2", "Whatsapp", "Baileys", "Muti-device"],
+  "keywords": [
+    "Ainz",
+    "OVL-MD-V2",
+    "Whatsapp",
+    "Baileys",
+    "Muti-device"
+  ],
   "logo": "https://files.catbox.moe/lojrxz.jpg",
-  "repository": "https://github.com/Ainz-devs/OVL-MD-V2",
+  "repository": "https://github.com/lenurb-123/OVL-MD-V2",
   "success_url": "/",
   "stack": "container",
   "env": {
@@ -19,18 +25,18 @@
     },
     "NUMERO_OWNER": {
       "description": "Numéro WhatsApp de l'Owner (au format international)",
-      "value": "226xxxxxxxx",
+      "value": "",
       "required": true
     },
     "MODE": {
       "description": "Mode de fonctionnement du bot (public ou private)",
-      "value": "public",
+      "value": "private",
       "required": false
     },
     "SESSION_ID": {
-      "description": "Identifiant de session",
-      "value": "",
-      "required": true
+      "description": "local (code d'appairage dans les logs) ou ancien ID Ovl-MD_..._SESSION-ID",
+      "value": "local",
+      "required": false
     },
     "NOM_BOT": {
       "description": "Nom du bot",
@@ -45,6 +51,11 @@
     "STICKER_AUTHOR_NAME": {
       "description": "Auteur du sticker",
       "value": "ᴀɪɴᴢ🔅✨",
+      "required": false
+    },
+    "DATABASE": {
+      "description": "URL PostgreSQL (recommandé pour conserver la session)",
+      "value": "",
       "required": false
     }
   },

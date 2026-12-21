@@ -1,261 +1,97 @@
-<h1 align="center">OVL-MD-V2</h1>
+<h1 align="center">OVL-MD-V2 (édition corrigée)</h1>
 
-<p align="center">
-    <img alt="OVL" src="https://files.catbox.moe/gxcb9p.jpg">
-</p>
-
-<p align="center">
-    Un bot WhatsApp multi-appareil. N'oubliez pas de laisser une ⭐ (star) pour le projet.
-</p>
-
-<p align="center">
-    <a href="https://opensource.org/licenses/MIT">
-        <img src="https://img.shields.io/badge/License-MIT-green.svg?style=flat-square" alt="MIT License" />
-    </a>
-    <a href="https://github.com/WhiskeySockets/Baileys">
-        <img src="https://img.shields.io/badge/Baileys-Web%20API-orange?style=flat-square" alt="Using Baileys Web API" />
-    </a>
-    <a href="https://github.com/Ainz-devs/OVL-MD-V2/stargazers">
-        <img src="https://img.shields.io/github/stars/Ainz-devs/OVL-MD-V2?style=flat-square" alt="Stars" />
-    </a>
-    <a href="https://github.com/Ainz-devs/OVL-MD-V2/network/members">
-        <img src="https://img.shields.io/github/forks/Ainz-devs/OVL-MD-V2?style=flat-square" alt="Forks" />
-    </a>
-</p>
+<p align="center">Bot WhatsApp multi-appareil basé sur <a href="https://github.com/WhiskeySockets/Baileys">Baileys</a>.<br>
+Fork désobfusqué et sécurisé de <a href="https://github.com/Ainz-devs/OVL-MD-V2">Ainz-devs/OVL-MD-V2</a> (licence MIT).</p>
 
 ---
 
-<details>
-  <summary>🚀 Déploiement de OVL-MD-V2</summary>
+## 🔐 Correctifs de sécurité appliqués
 
-### 🧬 Étape 1 : Fork du dépôt GitHub  
-[![Fork GitHub](https://img.shields.io/badge/Fork%20le%20Repo-100000?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Ainz-devs/OVL-MD-V2/fork)
+L'ensemble du code d'origine était **obfusqué**. Il a été désobfusqué puis audité. Problèmes trouvés et corrigés :
 
----
+| # | Gravité | Problème dans l'original | Correctif |
+|---|---------|--------------------------|-----------|
+| 1 | 🔴 Critique | **Backdoor** : les numéros `22651463203` et `22605463559` étaient codés en dur comme propriétaires de *toutes* les instances, avec accès à `$` (shell) et `>` (eval JS), donc contrôle total du serveur et de votre WhatsApp. | Supprimés. Seuls `NUMERO_OWNER` + `OWNERS` + sudo sont propriétaires. |
+| 2 | 🔴 Critique | `NUMERO_OWNER` valait par défaut le numéro du développeur si la variable était oubliée. | Plus de valeur par défaut. |
+| 3 | 🟠 Élevée | **Télémétrie** : toutes les 30 s, le numéro du bot, son nom, son préfixe et son URL étaient envoyés à `dsh-u1dn.onrender.com`. | Supprimée. |
+| 4 | 🟠 Élevée | Les clés de session WhatsApp étaient téléchargées depuis un serveur tiers (`ovl-web.koyeb.app`) : son exploitant peut lire vos messages. | Nouveau mode `SESSION_ID=local` : **code d'appairage** affiché dans les logs, les clés restent chez vous. |
+| 5 | 🟠 Élevée | `$` / `>` (exécution de commandes / eval) toujours actifs. | Désactivés par défaut (`ENABLE_EVAL=true` pour les activer), réservés au seul `NUMERO_OWNER`. |
+| 6 | 🟠 Élevée | Injection de commande shell dans l'installation des dépendances des plugins (`exec("npm install " + …)`). | `execFile` + validation des noms + `--ignore-scripts`. Plugins désactivés par défaut (`ENABLE_PLUGINS`). |
+| 7 | 🟡 Moyenne | Tous les messages reçus (texte compris) étaient affichés dans les logs de l'hébergeur. | Désactivé par défaut (`LOG_MESSAGES`). |
+| 8 | 🟡 Moyenne | 18 connexions PostgreSQL distinctes (une par fichier) → saturation des bases gratuites. | Une seule instance partagée (`DataBase/sequelize.js`). |
+| 9 | 🟡 Moyenne | Après 3 coupures réseau, le bot arrêtait de se reconnecter, sans le signaler. | Backoff exponentiel illimité (5 s → 5 min). |
+| 10 | 🟡 Moyenne | Auto-ping toutes les 30 s pour empêcher la mise en veille : contraire aux conditions de plusieurs hébergeurs gratuits, et cause probable de suspension. | Désactivé par défaut (`SELF_PING`). |
+| 11 | 🟢 Faible | Le Dockerfile clonait le dépôt d'origine au lieu de votre code. | `COPY . .` + healthcheck. |
+| 12 | 🟢 Faible | Bug `ms_org is not defined` dans `ban`, `deban`, `bangroup`, `debangroup`. | Corrigé. |
+| — | ➕ | Pas de limite anti-flood. | Limite de commandes par utilisateur (`CMD_RATE_LIMIT`, 15/min par défaut). |
+| — | ➕ | Session perdue à chaque redéploiement sur un hébergeur sans disque. | Sauvegarde automatique de la session dans PostgreSQL (`DATABASE`). |
 
-### 🔐 Étape 2 : Générer une SESSION ID
-
-📌 **Conserve la Session-ID dans un endroit sécurisé.** 
-
-[![Obtenir SESSION-ID](https://img.shields.io/badge/Obtenir%20SESSION--ID-0A0A0A?style=for-the-badge&logo=key&logoColor=white)](https://ovl-web.koyeb.app/)  
-
----
-
-### 🗄️ Étape 3 : Créer une base de données  (au choix)
-[![Créer Base de Données](https://img.shields.io/badge/Supabase-Base%20de%20donn%C3%A9es-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com)
-
-### 🚀 Étape 4 : Méthodes de déploiement
-
-#### <img src="https://img.shields.io/badge/Heroku-430098?style=for-the-badge&logo=heroku&logoColor=white" height="28" />
-- Créez un compte : [Lien Heroku](https://signup.heroku.com/)
-- Déploiement rapide : [Déployer sur Heroku](https://dashboard.heroku.com/new?template=https://github.com/Ainz-devs/OVL-MD-V2)
-
-#### <img src="https://img.shields.io/badge/Render-12100E?style=for-the-badge&logo=render&logoColor=white" height="28" />
-- Créez un compte : [Lien Render](https://dashboard.render.com/register)
-- Déploiement rapide : [Déployer sur Render](https://dashboard.render.com/web/new)
-
-#### <img src="https://img.shields.io/badge/Koyeb-000000?style=for-the-badge&logo=koyeb&logoColor=white" height="28" />
-- Créez un compte : [Lien Koyeb](https://app.koyeb.com/auth/signup)
-- Déploiement rapide : [Déployer sur Koyeb](https://app.koyeb.com/deploy?type=git&name=ovl-md&repository=https%3A%2F%2Fgithub.com%2FAinz-devs%2FOVL-MD-V2&branch=main&builder=dockerfile&instance_type=free&env%5BPREFIXE%5D=.&env%5BNOM_OWNER%5D=Ainz&env%5BNUMERO_OWNER%5D=226xxxxxxxx&env%5BMODE%5D=public&env%5BSESSION_ID%5D=&env%5BSTICKER_PACK_NAME%5D=%E1%B4%8F%E1%B4%A0%CA%9F-%E1%B4%8D%E1%B4%85-%E1%B4%A0%F0%9D%9F%B8&env%5BSTICKER_AUTHOR_NAME%5D=%E1%B4%80%C9%AA%C9%B4%E1%B4%A2%F0%9F%94%85%E2%9C%A8&env%5BNOM_BOT%5D=%F0%9F%A4%96+OVL-MD+BOT+V2)
-
-#### <img src="https://img.shields.io/badge/Panel-grey?style=for-the-badge&logo=windows-terminal&logoColor=white" height="28" />
-- Créez un serveur
-- Ajoutez le fichier `index.js` ou `main.js`
-- Démarrez le bot
-
-#### <img src="https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white" height="28" />
-- Ajoutez un fichier `.env`
-- Créez le fichier `.github/workflows/deploy.yml`
-
-</details>
+> ℹ️ Les noms de variables internes (`_0x1a2b…`) sont restés tels quels dans les fichiers de commandes : la logique est lisible, mais un renommage complet reste à faire. `Ovl.js`, `set.js` et les modules de sécurité ont été réécrits proprement.
 
 ---
 
-<details>
-  <summary>📝 Fichier index.js ou main.js pour déploiement sur panel</summary>
+## ⚙️ Configuration
 
-```js
-const { spawnSync, spawn } = require('child_process');
-const { existsSync, mkdirSync, writeFileSync } = require('fs');
+Copiez `.env.example` vers `.env` (ou définissez ces variables chez votre hébergeur) :
 
-// Ajoutez ici vos variables d'environnement
-const env_file = ``;
+| Variable | Défaut | Rôle |
+|----------|--------|------|
+| `NUMERO_OWNER` | *(obligatoire)* | Votre numéro, format international sans `+` (ex. `22990000000`) |
+| `SESSION_ID` | `local` | `local` = code d'appairage, ou un ancien `Ovl-MD_…_SESSION-ID` |
+| `DATABASE` | *(vide = SQLite)* | URL PostgreSQL (Neon, Supabase…), **recommandée** sur un hébergeur sans disque persistant |
+| `PREFIXE` | `.` | Préfixe des commandes |
+| `MODE` | `private` | `public` ou `private` |
+| `OWNERS` | | Propriétaires supplémentaires, séparés par des virgules |
+| `ENABLE_EVAL` | `false` | Active `$cmd` et `>code` (propriétaire principal uniquement) |
+| `ENABLE_PLUGINS` | `false` | Active `.pginstall` |
+| `LOG_MESSAGES` | `false` | Affiche le contenu des messages dans les logs |
+| `SELF_PING` | `false` | Ping périodique pour éviter la mise en veille |
+| `CMD_RATE_LIMIT` | `15` | Nombre max de commandes par minute et par utilisateur (0 = illimité) |
 
-if (!env_file.trim()) {
-  console.error("❌ 'env_file' est vide. Veuillez renseigner vos variables d'environnement avant de lancer le script.");
-  process.exit(1);
-}
+### Première connexion
+1. Démarrez le bot, puis ouvrez les logs.
+2. Repérez `🔑 CODE D'APPAIRAGE : XXXX-XXXX`.
+3. Sur votre téléphone : **WhatsApp ➜ Appareils connectés ➜ Connecter un appareil ➜ Connecter avec un numéro de téléphone**, puis saisissez le code.
 
-let crashCount = 0;
-const crashLimit = 5;
-let lastCrashTime = Date.now();
-const crashResetDelay = 30000;
+---
 
-function setupProject() {
-  if (!existsSync('ovl')) {
-    const clone = spawnSync('git', ['clone', 'https://github.com/Ainz-devs/OVL-MD-V2', 'ovl'], { stdio: 'inherit' });
-    if (clone.status !== 0) process.exit(1);
-  }
+## 🚀 Hébergement
 
-  if (!existsSync('ovl/.env')) {
-    mkdirSync('ovl', { recursive: true });
-    writeFileSync('ovl/.env', env_file);
-    console.log("✅ Fichier .env créé avec succès.");
-  }
-
-  const install = spawnSync('npm', ['install'], { cwd: 'ovl', stdio: 'inherit' });
-  if (install.status !== 0) process.exit(1);
-}
-
-function validateSetup() {
-  if (!existsSync('ovl/package.json')) {
-    process.exit(1);
-  }
-
-  const check = spawnSync('npm', ['ls'], { cwd: 'ovl', stdio: 'ignore' });
-
-  if (check.status !== 0) {
-    const reinstall = spawnSync('npm', ['install'], { cwd: 'ovl', stdio: 'inherit' });
-    if (reinstall.status !== 0) {
-      process.exit(1);
-    }
-  }
-}
-
-function launchApp() {
-  const pm2 = spawn('npx', ['pm2', 'start', 'Ovl.js', '--name', 'ovl-md', '--attach'], {
-    cwd: 'ovl',
-    stdio: ['pipe', 'pipe', 'pipe'],
-  });
-
-  let restartAttempts = 0;
-
-  pm2.stdout?.on('data', (chunk) => {
-    const output = chunk.toString();
-    console.log(output);
-    if (output.includes('Connexion') || output.includes('ready')) {
-      restartAttempts = 0;
-    }
-  });
-
-  pm2.stderr?.on('data', (chunk) => {
-    const output = chunk.toString();
-    if (output.includes('restart')) {
-      restartAttempts++;
-      if (restartAttempts > 3) {
-        spawnSync('npx', ['pm2', 'delete', 'ovl-md'], { cwd: 'ovl', stdio: 'inherit' });
-        startNodeFallback();
-      }
-    }
-  });
-
-  pm2.on('exit', () => {
-    startNodeFallback();
-  });
-
-  pm2.on('error', () => {
-    startNodeFallback();
-  });
-}
-
-function startNodeFallback() {
-  const child = spawn('node', ['Ovl.js'], { cwd: 'ovl', stdio: 'inherit' });
-
-  child.on('exit', (code) => {
-    const now = Date.now();
-    if (now - lastCrashTime > crashResetDelay) crashCount = 0;
-    crashCount++;
-    lastCrashTime = now;
-
-    if (crashCount > crashLimit) {
-      return;
-    }
-
-    startNodeFallback();
-  });
-}
-
-setupProject();
-validateSetup();
-launchApp();
+```bash
+git clone https://github.com/lenurb-123/OVL-MD-V2 && cd OVL-MD-V2
+cp .env.example .env && nano .env      # renseignez NUMERO_OWNER
+npm install
+npm run check                          # vérifie que tous les modules se chargent
+npm start
 ```
 
-</details>
-
----
-
-<details>
-  <summary>⚙️ Fichier .github/workflows/deploy.yml</summary>
-
-```yaml
-name: OVL-MD Bot CI
-
-on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  schedule:
-    - cron: '0 */5 * * *'
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node-version: [20.x]
-    steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3
-        with:
-          node-version: ${{ matrix.node-version }}
-      - run: |
-          sudo apt update
-          sudo apt install -y ffmpeg
-          npm i
-      - run: timeout 18300s npm run Ovl
+### Sur un VPS (Oracle Cloud Free, Google Cloud e2-micro, Hetzner…)
+```bash
+sudo apt update && sudo apt install -y git ffmpeg curl
+curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt install -y nodejs
+sudo npm i -g pm2
+git clone https://github.com/lenurb-123/OVL-MD-V2 && cd OVL-MD-V2 && cp .env.example .env && nano .env
+npm install && pm2 start Ovl.js --name ovl && pm2 save && pm2 startup
+pm2 logs ovl        # récupérer le code d'appairage
 ```
 
-</details>
-
----
-
-<details>
-  <summary>🔐 Exemple de fichier .env</summary>
-
-```env
-PREFIXE=.
-NOM_OWNER=Ainz
-NUMERO_OWNER=226xxxxxxxx
-MODE=public
-SESSION_ID=
-STICKER_PACK_NAME=ᴏᴠʟ-ᴍᴅ-ᴠ𝟸
-STICKER_AUTHOR_NAME=ᴀɪɴᴢ🔅✨
-NOM_BOT=🤖 OVL-MD BOT V2
+### Avec Docker
+```bash
+docker build -t ovl-md .
+docker run -d --name ovl --restart unless-stopped --env-file .env -v $(pwd)/auth:/ovl_bot/auth ovl-md
 ```
 
-</details>
+### Sur un téléphone Android (Termux)
+```bash
+pkg update && pkg install -y nodejs-lts git ffmpeg
+git clone https://github.com/lenurb-123/OVL-MD-V2 && cd OVL-MD-V2 && cp .env.example .env && nano .env
+npm install && npm start
+```
 
 ---
 
-### 🌍 Rejoins la Communauté OVL
+## ⚠️ Avertissement
+Baileys est un client WhatsApp **non officiel**. WhatsApp peut bannir un numéro qui l'utilise, surtout en cas de spam, d'envois massifs ou d'ajouts en masse dans des groupes. Utilisez de préférence un **numéro secondaire**.
 
-[![WhatsApp Support](https://img.shields.io/badge/Support%20WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://chat.whatsapp.com/BP1oOMh0QvR7H3vvO9bRYK)
-[![Telegram Channel](https://img.shields.io/badge/Canal%20Telegram-229ED9?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/ovlmd_tlg)
-[![WhatsApp Channel](https://img.shields.io/badge/Channel%20WhatsApp-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)](https://whatsapp.com/channel/0029VayTmvxHltYGCm0J7P0A)
-
-Partage, pose tes questions, et reste à jour avec toutes les nouveautés du projet !
-
----
-
-### 👨‍💻 Développeur Principal
-- **Ainz**
----
-### 🙌 Remerciements
-- Haibo_lugh – pour son soutien et aide dans la gestion du bot au support.
-- Nathan Harmone – pour ses tutoriels YouTube.
-- Dr Djibi – pour son soutien.
----
-### 📄 Licence
-
-Distribué sous la licence MIT. Voir le fichier [LICENSE](./LICENSE) pour plus d’informations.
+## Licence
+MIT : © Ainz-devs (code d'origine), modifications © contributeurs de ce fork.

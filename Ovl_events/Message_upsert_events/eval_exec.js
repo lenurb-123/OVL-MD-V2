@@ -1,6 +1,8 @@
-const util = require('util');
-const { exec } = require('child_process');
-
+const util = require("util");
+const config = require("../../set");
+const {
+  exec
+} = require("child_process");
 async function eval_exec(ovl, func, {
   verif_Groupe,
   mbre_membre,
@@ -30,12 +32,20 @@ async function eval_exec(ovl, func, {
   quote,
   m
 }) {
-  if (!dev_id || !texte) return;
-
-  if (texte.startsWith('$')) {
+  // CORRECTIF SÉCURITÉ : désactivé par défaut (ENABLE_EVAL=true pour activer)
+  // et réservé au seul NUMERO_OWNER (ni sudo, ni autre numéro).
+  if (!config.ENABLE_EVAL || !texte || !config.NUMERO_OWNER) {
+    return;
+  }
+  if (auteur_Message !== config.NUMERO_OWNER + "@s.whatsapp.net") {
+    return;
+  }
+  if (texte.startsWith("$")) {
     const cmd = texte.slice(1).trim();
-    if (!cmd) return repondre("*Commande vide*");
-    await new Promise((resolve) => {
+    if (!cmd) {
+      return repondre("*Commande vide*");
+    }
+    await new Promise(resolve => {
       exec(cmd, (error, stdout, stderr) => {
         if (error) {
           repondre(`Erreur d'exécution :\n${error.message}`, id_Bot).then(resolve);
@@ -47,9 +57,11 @@ async function eval_exec(ovl, func, {
         }
       });
     });
-  } else if (texte.startsWith('>')) {
+  } else if (texte.startsWith(">")) {
     const code = texte.slice(1).trim();
-    if (!code) return repondre("*Code vide*");
+    if (!code) {
+      return repondre("*Code vide*");
+    }
     try {
       let result;
       const wrapped = `(async () => { return ${code} })()`;
@@ -58,16 +70,19 @@ async function eval_exec(ovl, func, {
       } catch {
         result = await eval(`(async () => { ${code} })()`);
       }
-      if (typeof result === 'undefined') return await repondre("undefined");
-      let output = typeof result === 'object'
-        ? util.inspect(result, { depth: 1 })
-        : result.toString();
+      if (typeof result === "undefined") {
+        return await repondre("undefined");
+      }
+      let output = typeof result === "object" ? util.inspect(result, {
+        depth: 1
+      }) : result.toString();
       await repondre(output);
     } catch (error) {
-      const err = util.inspect(error, { depth: 1 });
+      const err = util.inspect(error, {
+        depth: 1
+      });
       await repondre(`Erreur dans le code JS:\n${err}`, id_Bot);
     }
   }
 }
-
 module.exports = eval_exec;

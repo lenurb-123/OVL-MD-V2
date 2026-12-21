@@ -1,0 +1,7 @@
+node_modules
+.git
+.env
+auth
+plugins
+*.db
+config_env.json
