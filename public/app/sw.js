@@ -3,7 +3,7 @@
 //   s'affiche immédiatement ; le cache ne sert qu'en secours hors connexion ;
 // - polices et icônes : cache d'abord (elles ne changent pas) ;
 // - l'API n'est JAMAIS mise en cache (données sensibles, toujours fraîches).
-const VERSION = "kairo-v6";
+const VERSION = "kairo-v7";
 const COQUILLE = [
   "./", "index.html", "app.css", "app.js", "manifest.webmanifest",
   "icons/kairo.svg", "icons/icon-192.png",

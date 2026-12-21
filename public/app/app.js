@@ -796,8 +796,10 @@ function remplirAuto() {
   $("#chips-suppr").classList.toggle("inactif", !auto.antisuppression.actif);
   $("#seg-suppr-dest").classList.toggle("inactif", !auto.antisuppression.actif);
   $("#bloc-emojis").classList.toggle("inactif", !auto.statuts.liker);
+  $("#bloc-delai").classList.toggle("inactif", !auto.statuts.liker);
   $("#chatbot-aide").hidden = auto.chatbot.iaConfiguree;
   dessinerEmojis();
+  rendreDelai();
   const f = auto.statuts.filtre, n = f.numeros.length;
   $("#filtre-desc").textContent = f.mode === "tous" ? "Vue, like et téléchargement s'appliquent aux statuts de tout le monde."
     : f.mode === "seulement" ? (n ? "Uniquement les statuts de " + n + " contact" + (n > 1 ? "s" : "") + " choisi" + (n > 1 ? "s" : "") + "." : "⚠️ Aucun contact choisi : aucun statut ne sera vu ni liké.")
@@ -872,6 +874,54 @@ $$("#seg-filtre button").forEach(b => b.addEventListener("click", () => {
   choisirSegment($("#seg-filtre"), v); vibrer(8);
   patchAuto({ statuts: { filtre: { mode: v, numeros: auto.statuts.filtre.numeros } } }, v === "tous" ? "Statuts : tout le monde" : v === "seulement" ? "Statuts : contacts choisis seulement" : "Statuts : tous sauf les contacts exclus");
 }));
+
+// Délai avant le like des statuts (préréglages + mode perso)
+function formatDelai(min, max) {
+  if (min === 0 && max === 0) return "immédiat";
+  if (min === max) return min + " min";
+  return min + "–" + max + " min";
+}
+function rendreDelai() {
+  if (!auto) return;
+  const { min, max } = auto.statuts.delai;
+  const seg = $("#seg-delai");
+  const boutons = $$("button", seg);
+  const exact = boutons.find(b => !b.dataset.perso && +b.dataset.min === min && +b.dataset.max === max);
+  boutons.forEach(b => {
+    const ok = exact ? b === exact : Boolean(b.dataset.perso);
+    b.setAttribute("aria-selected", String(ok));
+    b.classList.toggle("actif", ok);
+  });
+  const perso = !exact;
+  $("#delai-perso").hidden = !perso;
+  if (perso) { $("#delai-min").value = min; $("#delai-max").value = max; }
+  $("#out-delai").textContent = formatDelai(min, max);
+  placerPastille(seg);
+}
+$$("#seg-delai button").forEach(b => b.addEventListener("click", () => {
+  if (!auto) return;
+  vibrer(8);
+  if (b.dataset.perso) {
+    // Révèle les champs sans recalculer depuis l'état (sinon une valeur = préréglage les re-cacherait).
+    $("#delai-min").value = auto.statuts.delai.min;
+    $("#delai-max").value = auto.statuts.delai.max;
+    $("#delai-perso").hidden = false;
+    $$("#seg-delai button").forEach(x => { const on = x === b; x.classList.toggle("actif", on); x.setAttribute("aria-selected", String(on)); });
+    placerPastille($("#seg-delai"));
+    $("#delai-min").focus();
+    return;
+  }
+  const min = +b.dataset.min, max = +b.dataset.max;
+  if (min === auto.statuts.delai.min && max === auto.statuts.delai.max) return;
+  patchAuto({ statuts: { delai: { min, max } } }, "Délai du like : " + formatDelai(min, max));
+}));
+$("#delai-appliquer").addEventListener("click", () => {
+  const min = parseInt($("#delai-min").value, 10);
+  const max = parseInt($("#delai-max").value, 10);
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return toast("Entrez deux valeurs en minutes", "erreur");
+  if (min < 0 || max < min || max > 1440) return toast("Le maximum doit être ≥ au minimum (0 à 1440)", "erreur");
+  patchAuto({ statuts: { delai: { min, max } } }, "Délai du like : " + formatDelai(min, max));
+});
 $$("#seg-suppr-dest button").forEach(b => b.addEventListener("click", () => {
   const v = b.dataset.valeur;
   if (!auto || v === auto.antisuppression.destination) return;

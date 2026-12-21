@@ -5,6 +5,7 @@ const {
   WA_CONF
 } = require("../DataBase/wa_conf");
 const config = require("../set");
+const { lireDelaiLike, modifier, ErreurValidation } = require("../lib/automatisations");
 ovlcmd({
   nom_cmd: "save",
   classe: "Status",
@@ -251,5 +252,34 @@ ovlcmd({
   } catch (_0x1e97c6) {
     console.error("❌ Erreur dans likestatus :", _0x1e97c6);
     return _0x5dca2d("❌ Une erreur s'est produite lors de la configuration.");
+  }
+});ovlcmd({
+  nom_cmd: "likedelai",
+  classe: "Status",
+  react: "⏱️",
+  desc: "Règle le délai avant le like automatique des statuts (fixe ou aléatoire)"
+}, async (jid, ovl, ctx) => {
+  const { repondre, arg, prenium_id } = ctx;
+  try {
+    if (!prenium_id) {
+      return repondre("❌ Seuls les utilisateurs *premium* peuvent utiliser cette commande.");
+    }
+    const format = (min, max) => (min === 0 && max === 0 ? "immédiat" : min === max ? min + " min" : min + "–" + max + " min");
+    if (!arg[0]) {
+      const d = await lireDelaiLike();
+      return repondre("⏱️ *Délai avant le like des statuts : " + format(d.min, d.max) + "*\n\n" +
+        "• *" + config.PREFIXE + "likedelai 5* : délai fixe de 5 minutes\n" +
+        "• *" + config.PREFIXE + "likedelai 5 15* : délai aléatoire entre 5 et 15 minutes\n" +
+        "• *" + config.PREFIXE + "likedelai 0* : like immédiat\n\n" +
+        "Un délai aléatoire imite un vrai comportement et évite le like instantané repérable.");
+    }
+    const min = parseInt(arg[0], 10);
+    const max = arg[1] !== undefined ? parseInt(arg[1], 10) : min;
+    await modifier({ statuts: { delai: { min, max } } });
+    return repondre("✅ Délai avant le like réglé sur *" + format(Math.round(min), Math.round(max)) + "*.");
+  } catch (e) {
+    if (e instanceof ErreurValidation) return repondre("❌ " + e.message);
+    console.error("Erreur dans likedelai :", e);
+    return repondre("❌ Une erreur s'est produite lors de la configuration.");
   }
 });

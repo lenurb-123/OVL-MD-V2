@@ -50,6 +50,35 @@ test("modifier : valeurs valides enregistrées, invalides refusées", async () =
   ]) await assert.rejects(auto.modifier(mauvais), auto.ErreurValidation, JSON.stringify(mauvais));
 });
 
+test("délai du like : défaut 5–15, bornes, fixe vs aléatoire, conversion ms", async () => {
+  // défaut
+  const d0 = await auto.lireDelaiLike();
+  assert.deepStrictEqual(d0, { min: 5, max: 15 });
+  // enregistrement d'un délai fixe
+  let r = await auto.modifier({ statuts: { liker: true, emojis: ["💚"], delai: { min: 5, max: 5 } } });
+  assert.deepStrictEqual(r.statuts.delai, { min: 5, max: 5 });
+  assert.strictEqual(await auto.delaiLikeMs(), 5 * 60000); // fixe = exact
+  // délai aléatoire : toujours dans [min, max]
+  await auto.modifier({ statuts: { delai: { min: 5, max: 15 } } });
+  for (let i = 0; i < 50; i++) {
+    const ms = await auto.delaiLikeMs();
+    assert.ok(ms >= 5 * 60000 && ms <= 15 * 60000, "délai hors bornes : " + ms);
+  }
+  // immédiat
+  await auto.modifier({ statuts: { delai: { min: 0, max: 0 } } });
+  assert.strictEqual(await auto.delaiLikeMs(), 0);
+  // valeurs invalides refusées
+  for (const mauvais of [
+    { statuts: { delai: { min: -1, max: 5 } } },
+    { statuts: { delai: { min: 10, max: 5 } } },
+    { statuts: { delai: { min: 0, max: 5000 } } },
+    { statuts: { delai: { min: "a", max: 5 } } },
+    { statuts: { delai: "5" } }
+  ]) await assert.rejects(auto.modifier(mauvais), auto.ErreurValidation, JSON.stringify(mauvais));
+  // on remet le défaut pour ne pas perturber les autres tests
+  await auto.modifier({ statuts: { delai: { min: 5, max: 15 } } });
+});
+
 test("filtre des statuts : seulement / sauf, numéro ou LID", async () => {
   const ms = (participant, alt) => ({ key: { remoteJid: "status@broadcast", participant, participantAlt: alt } });
   await auto.modifier({ statuts: { filtre: { mode: "seulement", numeros: ["+229 97 00 00 01"] } } });

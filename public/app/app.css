@@ -318,6 +318,12 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
 .ajout-mot { display: flex; gap: 8px; }
 .ajout-mot input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: var(--r-s); border: 1px solid var(--ligne-forte); background: var(--surface-2); font-size: 16px; }
 .ajout-mot input:focus { outline: none; border-color: var(--accent); }
+.delai-perso { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.delai-perso label { display: inline-flex; align-items: center; gap: 6px; color: var(--doux); font-size: 14px; }
+.delai-perso input { width: 68px; padding: 10px 12px; border-radius: var(--r-s); border: 1px solid var(--ligne-forte); background: var(--surface-2); font-size: 16px; text-align: center; }
+.delai-perso input:focus { outline: none; border-color: var(--accent); }
+.delai-perso .btn-petit { margin-left: auto; }
+#seg-delai button { white-space: nowrap; font-size: 14px; padding-left: 6px; padding-right: 6px; }
 .confirmer { display: grid; gap: 10px; }
 .confirmer p { color: var(--doux); margin: 0 0 8px; }
 
