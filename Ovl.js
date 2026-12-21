@@ -316,8 +316,9 @@ app.use("/app", (req, res, next) => {
 }, express.static(path.join(__dirname, "public", "app"), {
   index: "index.html",
   setHeaders: (res, fichier) => {
-    // Le service worker et la page doivent toujours être frais ; le reste peut être mis en cache.
-    if (/(sw\.js|index\.html|manifest\.webmanifest)$/.test(fichier)) res.set("Cache-Control", "no-cache");
+    // Code de l'application (page, scripts, styles) : toujours revalidé, pour que chaque mise à jour
+    // arrive tout de suite sur le téléphone. Polices et icônes : cache long (elles ne changent pas).
+    if (/\.(html|js|css|webmanifest)$/.test(fichier)) res.set("Cache-Control", "no-cache");
     else res.set("Cache-Control", "public, max-age=604800");
   }
 }));

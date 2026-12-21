@@ -92,6 +92,7 @@ async function message_upsert(_0x25bbcb, _0x4802aa) {
       return;
     }
     addMessage(_0x315eed.key.id, _0x315eed);
+    require("../lib/vuesUniques").memoriser(_0x315eed);
     compterMessage();
     const _0x199a38 = getContentType(_0x315eed.message);
     const _0x26c11c = {

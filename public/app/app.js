@@ -89,6 +89,8 @@ function afficherLogin() {
 async function afficherApp() {
   $("#ecran-login").hidden = true;
   $("#ecran-app").hidden = false;
+  requestAnimationFrame(() => placerIndicateur());
+  document.fonts?.ready.then(() => placerIndicateur());
   ouvrirFlux();
   chargerReglages();
 }
@@ -279,9 +281,21 @@ function allerVers(cible) {
   const sens = ORDRE.indexOf(cible) > ORDRE.indexOf(vueActive) ? "avant" : "arriere";
   vibrer(8);
   $$(".tab").forEach(t => { if (t.dataset.cible === cible) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
-  $(".tab-indicateur").style.setProperty("--onglet", ORDRE.indexOf(cible));
+  placerIndicateur(cible, true);
+  const vt = Boolean(document.startViewTransition) && !moinsDeMouvement;
   transition(() => {
-    $$(".vue").forEach(v => { v.hidden = v.dataset.vue !== cible; });
+    $$(".vue").forEach(v => {
+      v.hidden = v.dataset.vue !== cible;
+      v.classList.toggle("entre-avant", false);
+      v.classList.toggle("entre-arriere", false);
+      v.classList.toggle("cascade", false);
+      if (!v.hidden && !moinsDeMouvement) {
+        [...v.children].forEach((el, i) => el.style.setProperty("--n", Math.min(i, 10)));
+        void v.offsetWidth;
+        v.classList.add("cascade");
+        if (!vt) v.classList.add(sens === "arriere" ? "entre-arriere" : "entre-avant");
+      }
+    });
     window.scrollTo(0, 0);
   }, sens);
   vueActive = cible;
@@ -289,6 +303,17 @@ function allerVers(cible) {
   chargeurs[cible]?.();
 }
 $$(".tab").forEach(t => t.addEventListener("click", () => allerVers(t.dataset.cible)));
+
+// Pastille de l'onglet actif : placée d'après la position réelle du bouton (alignement exact).
+function placerIndicateur(cible = vueActive, saut = false) {
+  const tab = $('.tab[data-cible="' + cible + '"]'), ind = $(".tab-indicateur");
+  if (!tab || !ind) return;
+  ind.style.setProperty("--x", (tab.offsetLeft + 3) + "px");
+  ind.style.setProperty("--w", (tab.offsetWidth - 6) + "px");
+  if (saut && !moinsDeMouvement) { ind.classList.toggle("saute", false); void ind.offsetWidth; ind.classList.add("saute"); }
+}
+addEventListener("resize", () => placerIndicateur());
+addEventListener("orientationchange", () => setTimeout(placerIndicateur, 250));
 
 // Glissement horizontal entre onglets
 (() => {
@@ -1117,7 +1142,14 @@ $("#btn-activer-empreinte").addEventListener("click", e => avecChargement(e.curr
 
 // ---------------------------------------------------------------- Démarrage
 (async () => {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
+  if ("serviceWorker" in navigator) {
+    // Nouvelle version installée -> rechargement automatique (une seule fois) pour l'appliquer.
+    const avait = Boolean(navigator.serviceWorker.controller);
+    let recharge = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (avait && !recharge) { recharge = true; location.reload(); } });
+    navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" }).then(r => r.update()).catch(() => {});
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) navigator.serviceWorker.getRegistration().then(r => r?.update()).catch(() => {}); });
+  }
   try {
     const s = await api("/session");
     if (!s.actif) {

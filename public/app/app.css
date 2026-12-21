@@ -271,21 +271,34 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
 .actions { display: grid; gap: 10px; }
 .version { text-align: center; color: var(--tres-doux); font: 500 11px var(--f-mono); letter-spacing: .2em; text-transform: uppercase; margin-top: 30px; }
 
-/* ---------- Barre d'onglets flottante (verre) ---------- */
+/* ---------- Barre d'onglets : collée en bas de l'écran, 6 onglets alignés ---------- */
 .tabbar {
-  position: fixed; z-index: 10; left: 50%; bottom: calc(var(--bas) + 12px); transform: translateX(-50%);
-  width: min(calc(100% - 24px), 520px); height: var(--tabbar-h);
-  display: grid; grid-template-columns: repeat(6, 1fr); padding: 7px;
-  border-radius: 26px; border: 1px solid var(--ligne-forte);
-  background: rgba(20, 23, 29, .72); backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6);
-  box-shadow: 0 20px 50px -12px #000c, inset 0 1px 0 rgba(255, 255, 255, .06);
+  position: fixed; z-index: 10; left: 0; right: 0; bottom: 0;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: stretch;
+  padding: 8px max(4px, env(safe-area-inset-left)) calc(var(--bas) + 8px) max(4px, env(safe-area-inset-right));
+  border-top: 1px solid var(--ligne-forte); border-radius: 24px 24px 0 0;
+  background: rgba(16, 18, 23, .82); backdrop-filter: blur(24px) saturate(1.6); -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  box-shadow: 0 -16px 40px -18px #000d, inset 0 1px 0 rgba(255, 255, 255, .05);
 }
-.tab { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; border: 0; background: none; color: var(--tres-doux); font-size: 10px; font-weight: 600; border-radius: 19px; transition: color .3s; }
-.tab svg { transition: transform var(--bounce-d) var(--bounce); }
+.tab {
+  position: relative; z-index: 1; height: 58px; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  border: 0; background: none; color: var(--tres-doux); border-radius: 16px; transition: color .3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab svg { width: 23px; height: 23px; flex: none; transition: transform var(--bounce-d) var(--bounce); }
+.tab span { display: block; max-width: 100%; padding: 0 1px; font-size: 10px; font-weight: 600; line-height: 1.1; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tab[aria-current="page"] { color: var(--accent-ink); }
-.tab[aria-current="page"] svg { transform: translateY(-1px) scale(1.08); }
+.tab[aria-current="page"] svg { animation: tab-saut var(--bounce-d) var(--bounce); }
 .tab:active svg { transform: scale(.82); transition-duration: 120ms; }
-.tab-indicateur { position: absolute; z-index: 0; top: 7px; bottom: 7px; left: 7px; width: calc((100% - 14px) / 6); border-radius: 19px; background: var(--accent); box-shadow: 0 6px 24px -6px var(--accent-halo); transform: translateX(calc(var(--onglet, 0) * 100%)); transition: transform var(--spring-d) var(--spring); }
+.tab-indicateur {
+  position: absolute; z-index: 0; top: 8px; left: 0; height: 58px; width: var(--w, 0px);
+  border-radius: 16px; background: var(--accent); box-shadow: 0 8px 26px -8px var(--accent-halo);
+  transform: translateX(var(--x, 0px)); transition: transform var(--spring-d) var(--spring), width var(--spring-d) var(--spring);
+}
+.tab-indicateur.saute { animation: indic-etire .45s var(--spring); }
+@keyframes tab-saut { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-5px) scale(1.18); } 100% { transform: translateY(0) scale(1.06); } }
+@keyframes indic-etire { 40% { scale: 1.12 .9; } }
 
 /* ---------- Bottom sheet ---------- */
 .sheet { position: fixed; inset: 0; z-index: 20; }
@@ -396,13 +409,23 @@ input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border: 0; bo
 /* ---------- Squelettes de chargement ---------- */
 .squelette { height: 66px; border-radius: var(--r-m); background: linear-gradient(100deg, var(--surface) 30%, var(--surface-2) 50%, var(--surface) 70%) 0 0 / 300% 100%; animation: brille 1.3s linear infinite; }
 
-/* ---------- View Transitions entre onglets ---------- */
-::view-transition-old(vues), ::view-transition-new(vues) { animation-duration: var(--spring-d); animation-timing-function: var(--spring); }
+/* ---------- Transitions entre onglets (glissement + profondeur + flou) ---------- */
+::view-transition-old(vues), ::view-transition-new(vues) { animation-duration: .5s; animation-timing-function: var(--spring); animation-fill-mode: both; }
 ::view-transition-old(vues) { animation-name: sort-gauche; }
 ::view-transition-new(vues) { animation-name: entre-droite; }
 html[data-sens="arriere"]::view-transition-old(vues) { animation-name: sort-droite; }
 html[data-sens="arriere"]::view-transition-new(vues) { animation-name: entre-gauche; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; }
+/* La barre d'onglets et l'en-tête restent immobiles pendant la transition */
+.tabbar { view-transition-name: tabbar; }
+.entete { view-transition-name: entete; }
+::view-transition-group(tabbar), ::view-transition-group(entete), ::view-transition-new(tabbar), ::view-transition-new(entete) { animation: none; }
+::view-transition-old(tabbar), ::view-transition-old(entete) { display: none; }
+/* Navigateurs sans View Transitions : même effet en CSS */
+.vue.entre-avant { animation: entre-droite .5s var(--spring) both; }
+.vue.entre-arriere { animation: entre-gauche .5s var(--spring) both; }
+/* Le contenu de l'onglet arrive en cascade */
+.vue.cascade > * { animation: monte .55s var(--spring) both; animation-delay: calc(var(--n, 0) * 45ms); }
 
 /* ---------- Keyframes ---------- */
 @keyframes monte { from { opacity: 0; transform: translateY(18px) scale(.98); } }
@@ -418,10 +441,10 @@ html[data-sens="arriere"]::view-transition-new(vues) { animation-name: entre-gau
 @keyframes secousse { 20% { transform: translateX(-10px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-24px) scale(.9); } }
 @keyframes toast-out { to { opacity: 0; transform: translateY(-16px) scale(.95); } }
-@keyframes sort-gauche { to { opacity: 0; transform: translateX(-28px); } }
-@keyframes entre-droite { from { opacity: 0; transform: translateX(28px); } }
-@keyframes sort-droite { to { opacity: 0; transform: translateX(28px); } }
-@keyframes entre-gauche { from { opacity: 0; transform: translateX(-28px); } }
+@keyframes sort-gauche { to { opacity: 0; transform: translateX(-22%) scale(.94); filter: blur(6px); } }
+@keyframes entre-droite { from { opacity: 0; transform: translateX(22%) scale(.94); filter: blur(6px); } }
+@keyframes sort-droite { to { opacity: 0; transform: translateX(22%) scale(.94); filter: blur(6px); } }
+@keyframes entre-gauche { from { opacity: 0; transform: translateX(-22%) scale(.94); filter: blur(6px); } }
 
 /* ---------- Grand écran ---------- */
 @media (min-width: 760px) {

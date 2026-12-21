@@ -574,131 +574,32 @@ ovlcmd({
     });
   }
 });
+// .vv / .vv2 : récupèrent une vue unique (voir lib/vuesUniques.js pour le fonctionnement).
+async function recupererVueUnique(destination, ovl, opts) {
+  const { ms, msg_Repondu, quote, repondre } = opts;
+  const vues = require("../lib/vuesUniques");
+  if (!msg_Repondu && !quote?.stanzaId) return repondre("Répondez à une photo, une vidéo ou un audio en vue unique.");
+  const media = vues.retrouver(quote, msg_Repondu);
+  if (media.erreur) return repondre(media.erreur);
+  try {
+    await vues.renvoyer(ovl, destination, media, ms);
+  } catch (e) {
+    console.error("❌ Vue unique : " + (e.message || e));
+    repondre(/404|410|gone|not found/i.test(String(e.message)) ? "Ce média n'est plus disponible sur les serveurs WhatsApp (trop ancien)." : "Échec du téléchargement de la vue unique : " + (e.message || "erreur inconnue"));
+  }
+}
 ovlcmd({
   nom_cmd: "vv",
   classe: "Outils",
   react: "👀",
-  desc: "Affiche un message envoyé en vue unique dans la discussion"
-}, async (_0x7e18a2, _0x5bacb3, _0x5014a8) => {
-  const {
-    ms: _0x534fa5,
-    msg_Repondu: _0x287c5f,
-    repondre: _0x394a23
-  } = _0x5014a8;
-  if (!_0x287c5f) {
-    return _0x394a23("Veuillez mentionner un message en vue unique.");
-  }
-  let _0x1f2b85 = Object.keys(_0x287c5f).find(_0x4c92c9 => _0x4c92c9.startsWith("viewOnceMessage"));
-  let _0x2e7196 = _0x287c5f;
-  if (_0x1f2b85) {
-    _0x2e7196 = _0x287c5f[_0x1f2b85].message;
-  }
-  if (_0x2e7196) {
-    if (_0x2e7196.imageMessage && _0x2e7196.imageMessage.viewOnce !== true || _0x2e7196.videoMessage && _0x2e7196.videoMessage.viewOnce !== true || _0x2e7196.audioMessage && _0x2e7196.audioMessage.viewOnce !== true) {
-      return _0x394a23("Ce message n'est pas un message en vue unique.");
-    }
-  }
-  try {
-    let _0x48a70c;
-    let _0x4551ed = {
-      quoted: _0x534fa5
-    };
-    if (_0x2e7196.imageMessage) {
-      _0x48a70c = await _0x5bacb3.dl_save_media_ms(_0x2e7196.imageMessage);
-      await _0x5bacb3.sendMessage(_0x7e18a2, {
-        image: {
-          url: _0x48a70c
-        },
-        caption: _0x2e7196.imageMessage.caption || ""
-      }, _0x4551ed);
-    } else if (_0x2e7196.videoMessage) {
-      _0x48a70c = await _0x5bacb3.dl_save_media_ms(_0x2e7196.videoMessage);
-      await _0x5bacb3.sendMessage(_0x7e18a2, {
-        video: {
-          url: _0x48a70c
-        },
-        caption: _0x2e7196.videoMessage.caption || ""
-      }, _0x4551ed);
-    } else if (_0x2e7196.audioMessage) {
-      _0x48a70c = await _0x5bacb3.dl_save_media_ms(_0x2e7196.audioMessage);
-      await _0x5bacb3.sendMessage(_0x7e18a2, {
-        audio: {
-          url: _0x48a70c
-        },
-        mimetype: "audio/mp4",
-        ptt: false
-      }, _0x4551ed);
-    } else {
-      return _0x394a23("Ce type de message en vue unique n'est pas pris en charge.");
-    }
-  } catch (_0x2ba795) {
-    console.error("❌ Erreur lors de l'envoi du message en vue unique :", _0x2ba795.message || _0x2ba795);
-    return _0x394a23("Une erreur est survenue lors du traitement du message.");
-  }
-});
+  desc: "Renvoie dans la discussion une photo, vidéo ou audio envoyé en vue unique (répondez au message avec .vv)"
+}, async (jid, ovl, opts) => recupererVueUnique(jid, ovl, opts));
 ovlcmd({
   nom_cmd: "vv2",
   classe: "Outils",
   react: "👀",
-  desc: "Affiche un message envoyé en vue unique en inbox"
-}, async (_0x3554a5, _0x24a425, _0x2577d6) => {
-  const {
-    ms: _0x195502,
-    id_Bot: _0x4aafdc,
-    msg_Repondu: _0x17f91b,
-    repondre: _0x4de8a1
-  } = _0x2577d6;
-  if (!_0x17f91b) {
-    return _0x4de8a1("Veuillez mentionner un message en vue unique.");
-  }
-  let _0x50a22c = Object.keys(_0x17f91b).find(_0x23bba8 => _0x23bba8.startsWith("viewOnceMessage"));
-  let _0x1932ae = _0x17f91b;
-  if (_0x50a22c) {
-    _0x1932ae = _0x17f91b[_0x50a22c].message;
-  }
-  if (_0x1932ae) {
-    if (_0x1932ae.imageMessage && _0x1932ae.imageMessage.viewOnce !== true || _0x1932ae.videoMessage && _0x1932ae.videoMessage.viewOnce !== true || _0x1932ae.audioMessage && _0x1932ae.audioMessage.viewOnce !== true) {
-      return _0x4de8a1("Ce message n'est pas un message en vue unique.");
-    }
-  }
-  try {
-    let _0x2584e9;
-    let _0x28fe4a = {
-      quoted: _0x195502
-    };
-    if (_0x1932ae.imageMessage) {
-      _0x2584e9 = await _0x24a425.dl_save_media_ms(_0x1932ae.imageMessage);
-      await _0x24a425.sendMessage(_0x4aafdc, {
-        image: {
-          url: _0x2584e9
-        },
-        caption: _0x1932ae.imageMessage.caption || ""
-      }, _0x28fe4a);
-    } else if (_0x1932ae.videoMessage) {
-      _0x2584e9 = await _0x24a425.dl_save_media_ms(_0x1932ae.videoMessage);
-      await _0x24a425.sendMessage(_0x4aafdc, {
-        video: {
-          url: _0x2584e9
-        },
-        caption: _0x1932ae.videoMessage.caption || ""
-      }, _0x28fe4a);
-    } else if (_0x1932ae.audioMessage) {
-      _0x2584e9 = await _0x24a425.dl_save_media_ms(_0x1932ae.audioMessage);
-      await _0x24a425.sendMessage(_0x4aafdc, {
-        audio: {
-          url: _0x2584e9
-        },
-        mimetype: "audio/mp4",
-        ptt: false
-      }, _0x28fe4a);
-    } else {
-      return _0x4de8a1("Ce type de message en vue unique n'est pas pris en charge.");
-    }
-  } catch (_0x4850c1) {
-    console.error("❌ Erreur lors de l'envoi du message en vue unique :", _0x4850c1.message || _0x4850c1);
-    return _0x4de8a1("Une erreur est survenue lors du traitement du message.");
-  }
-});
+  desc: "Vous envoie en privé une photo, vidéo ou audio envoyé en vue unique (répondez au message avec .vv2)"
+}, async (jid, ovl, opts) => recupererVueUnique(opts.id_Bot, ovl, opts));
 ovlcmd({
   nom_cmd: "ping",
   classe: "Outils",
