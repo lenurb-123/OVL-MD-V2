@@ -149,7 +149,11 @@ function majEtat(e) {
 
   const carte = $("#carte-code");
   carte.hidden = !e.pairingCode;
-  if (e.pairingCode) $("#code-appairage").textContent = e.pairingCode.replace(/(.{4})(?=.)/, "$1-");
+  if (e.pairingCode) $("#code-appairage").textContent = e.pairingCode.replace(/-/g, "").replace(/(.{4})(?=.)/, "$1-");
+  if (e.pairingCode && e.pairingCodeAge != null) {
+    const s = Math.round(e.pairingCodeAge / 1000);
+    $("#code-age").textContent = "Généré il y a " + (s < 60 ? s + " s" : Math.floor(s / 60) + " min " + (s % 60) + " s") + " · valable environ 2 min, un nouveau code arrive tout seul";
+  }
 
   animerNombre($('[data-kpi="messages"]'), e.messages);
   animerNombre($('[data-kpi="commandes"]'), e.commandes);
@@ -234,7 +238,7 @@ function remplirCoupures(liste) {
 $("#btn-copier").addEventListener("click", async () => {
   const code = dernierEtat?.pairingCode;
   if (!code) return;
-  try { await navigator.clipboard.writeText(code); toast("Code copié"); } catch { toast("Copie impossible", "erreur"); }
+  try { await navigator.clipboard.writeText(code.replace(/-/g, "")); toast("Code copié"); } catch { toast("Copie impossible", "erreur"); }
 });
 
 // ---------------------------------------------------------------- Navigation (View Transitions)

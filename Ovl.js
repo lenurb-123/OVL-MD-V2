@@ -89,6 +89,14 @@ async function startGenericSession({ numero, isPrincipale = false, sessionId = n
       await restoreAuthFromDb(dossier, authDir);
     }
 
+    // Session dont l'appairage n'a jamais abouti : on la jette pour obtenir un code neuf.
+    try {
+      const creds = JSON.parse(fs.readFileSync(path.join(authDir, "creds.json"), "utf8"));
+      if (!creds.registered && !estSessionDistante(sessionId)) {
+        fs.rmSync(authDir, { recursive: true, force: true });
+        await require("./DataBase/auth_backup").deleteAuthBackup(dossier).catch(() => {});
+      }
+    } catch {}
     const { state, saveCreds } = await useMultiFileAuthState(authDir);
     const { version } = await fetchLatestBaileysVersion();
     const logger = pino({ level: "silent" });
@@ -121,6 +129,7 @@ async function startGenericSession({ numero, isPrincipale = false, sessionId = n
           try {
             const code = await ovl.requestPairingCode(config.NUMERO_OWNER);
             etat.pairingCode = code?.match(/.{1,4}/g)?.join("-") || code;
+            etat.pairingCodeDate = Date.now();
             console.log("\n🔑 CODE D'APPAIRAGE : " + etat.pairingCode);
             console.log("   WhatsApp ➜ Appareils connectés ➜ Connecter un appareil ➜ Connecter avec un numéro de téléphone\n");
           } catch (e) {
@@ -153,6 +162,19 @@ async function startGenericSession({ numero, isPrincipale = false, sessionId = n
           etat.deconnexions.push({ debut: Date.now(), fin: null, code: u.lastDisconnect?.error?.output?.statusCode });
           if (etat.deconnexions.length > 50) etat.deconnexions.shift();
         }
+      }
+      // Appairage pas terminé (code expiré ou jamais saisi) : on repart d'une session vierge.
+      // Sinon Baileys garde un identifiant à moitié créé, tente une « reconnexion » et ne
+      // redonne jamais de nouveau code. L'application affiche le nouveau code quelques secondes après.
+      if (u.connection === "close" && !state.creds.registered && u.lastDisconnect?.error?.output?.statusCode !== 401) {
+        if (isPrincipale) etat.pairingCode = null;
+        try { fs.rmSync(authDir, { recursive: true, force: true }); } catch {}
+        try { await require("./DataBase/auth_backup").deleteAuthBackup(dossier); } catch {}
+        if (isPrincipale) console.log("⌛ Code d'appairage expiré : génération d'un nouveau code…");
+        setTimeout(() => {
+          if (!sessionsSupprimees.has(numero)) startGenericSession({ numero, isPrincipale, sessionId });
+        }, 3000);
+        return;
       }
       return connection_update(
         u,
