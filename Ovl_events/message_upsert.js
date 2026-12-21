@@ -206,7 +206,8 @@ async function message_upsert(_0x25bbcb, _0x4802aa) {
           return;
         }
       }
-      if (!_0x4f87d9) {
+      // Commandes « discrètes » (ex. .vv / .vv2) : aucune réaction visible sur le message.
+      if (!_0x4f87d9 && !_0x22bc0c.discret) {
         await _0x4802aa.sendMessage(_0x1c4748, {
           react: {
             text: _0x22bc0c.react || "🪄",

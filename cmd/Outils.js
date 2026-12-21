@@ -581,26 +581,32 @@ async function recupererVueUnique(destination, ovl, opts) {
   // Discrétion : en cas d'échec, l'explication arrive dans VOTRE discussion (avec vous-même),
   // jamais dans la discussion de la personne.
   const prevenirMoi = texte => ovl.sendMessage(id_Bot, { text: texte }).catch(() => {});
-  if (!msg_Repondu && !quote?.stanzaId) return prevenirMoi("👁️ .vv / .vv2 : répondez à une photo, une vidéo ou un audio en vue unique.");
+  // Discrétion : votre message .vv / .vv2 est supprimé pour tout le monde une fois traité.
+  const effacerCommande = () => ms?.key?.fromMe ? ovl.sendMessage(ms.key.remoteJid, { delete: ms.key }).catch(() => {}) : null;
+  if (!msg_Repondu && !quote?.stanzaId) { effacerCommande(); return prevenirMoi("👁️ .vv / .vv2 : répondez à une photo, une vidéo ou un audio en vue unique."); }
   const media = vues.retrouver(quote, msg_Repondu);
-  if (media.erreur) return prevenirMoi(media.erreur);
+  if (media.erreur) { effacerCommande(); return prevenirMoi(media.erreur); }
   try {
-    await vues.renvoyer(ovl, destination, media, ms);
+    // Pas de citation du message .vv (il va être supprimé) : le média arrive seul.
+    await vues.renvoyer(ovl, destination, media, undefined);
   } catch (e) {
     console.error("❌ Vue unique : " + (e.message || e));
     prevenirMoi(/404|410|gone|not found/i.test(String(e.message)) ? "👁️ Ce média n'est plus disponible sur les serveurs WhatsApp (trop ancien)." : "👁️ Échec du téléchargement de la vue unique : " + (e.message || "erreur inconnue"));
   }
+  effacerCommande();
 }
 ovlcmd({
   nom_cmd: "vv",
   classe: "Outils",
   react: "👀",
+  discret: true,
   desc: "Renvoie dans la discussion une photo, vidéo ou audio envoyé en vue unique (répondez au message avec .vv)"
 }, async (jid, ovl, opts) => recupererVueUnique(jid, ovl, opts));
 ovlcmd({
   nom_cmd: "vv2",
   classe: "Outils",
   react: "👀",
+  discret: true,
   desc: "Vous envoie en privé une photo, vidéo ou audio envoyé en vue unique (répondez au message avec .vv2)"
 }, async (jid, ovl, opts) => recupererVueUnique(opts.id_Bot, ovl, opts));
 ovlcmd({
