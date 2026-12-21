@@ -89,6 +89,8 @@ async function message_upsert(_0x25bbcb, _0x4802aa) {
     }
     const _0x315eed = _0x25bbcb.messages?.[0];
     if (!_0x315eed?.message) {
+      // Vue unique : WhatsApp n'envoie pas son contenu aux appareils connectés (le bot en est un).
+      if (_0x315eed?.key?.isViewOnce && !_0x315eed.key.fromMe) console.log("👁️ Vue unique reçue · contenu non transmis par WhatsApp aux appareils connectés");
       return;
     }
     addMessage(_0x315eed.key.id, _0x315eed);
