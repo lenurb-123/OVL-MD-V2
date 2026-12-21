@@ -796,7 +796,7 @@ function remplirAuto() {
   $("#chips-suppr").classList.toggle("inactif", !auto.antisuppression.actif);
   $("#seg-suppr-dest").classList.toggle("inactif", !auto.antisuppression.actif);
   $("#bloc-emojis").classList.toggle("inactif", !auto.statuts.liker);
-  $("#bloc-delai").classList.toggle("inactif", !auto.statuts.liker);
+  $("#bloc-delai").classList.toggle("inactif", !auto.statuts.liker && !auto.statuts.voir);
   $("#chatbot-aide").hidden = auto.chatbot.iaConfiguree;
   dessinerEmojis();
   rendreDelai();

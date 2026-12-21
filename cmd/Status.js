@@ -257,7 +257,7 @@ ovlcmd({
   nom_cmd: "likedelai",
   classe: "Status",
   react: "⏱️",
-  desc: "Règle le délai avant le like automatique des statuts (fixe ou aléatoire)"
+  desc: "Règle le délai avant la vue et le like automatiques des statuts (fixe ou aléatoire)"
 }, async (jid, ovl, ctx) => {
   const { repondre, arg, prenium_id } = ctx;
   try {
@@ -267,10 +267,10 @@ ovlcmd({
     const format = (min, max) => (min === 0 && max === 0 ? "immédiat" : min === max ? min + " min" : min + "–" + max + " min");
     if (!arg[0]) {
       const d = await lireDelaiLike();
-      return repondre("⏱️ *Délai avant le like des statuts : " + format(d.min, d.max) + "*\n\n" +
+      return repondre("⏱️ *Délai avant la vue et le like des statuts : " + format(d.min, d.max) + "*\n\n" +
         "• *" + config.PREFIXE + "likedelai 5* : délai fixe de 5 minutes\n" +
         "• *" + config.PREFIXE + "likedelai 5 15* : délai aléatoire entre 5 et 15 minutes\n" +
-        "• *" + config.PREFIXE + "likedelai 0* : like immédiat\n\n" +
+        "• *" + config.PREFIXE + "likedelai 0* : vue et like immédiats\n\n" +
         "Un délai aléatoire imite un vrai comportement et évite le like instantané repérable.");
     }
     const min = parseInt(arg[0], 10);
