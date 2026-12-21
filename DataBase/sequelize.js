@@ -13,6 +13,6 @@ const sequelize = config.DATABASE
       pool: { max: 5, min: 0, idle: 10000, acquire: 30000 },
       logging: false
     })
-  : new Sequelize({ dialect: "sqlite", storage: "./database.db", logging: false });
+  : new Sequelize({ dialect: "sqlite", storage: require("path").join(require("../lib/donnees").DOSSIER, "database.db"), logging: false });
 
 module.exports = sequelize;

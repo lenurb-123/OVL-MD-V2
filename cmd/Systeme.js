@@ -12,7 +12,7 @@ const {
 } = require("child_process");
 const simpleGit = require("simple-git");
 const git = simpleGit();
-const ENV_FILE = path.join(process.cwd(), ".env");
+const ENV_FILE = require("../lib/donnees").FICHIER_ENV;
 const CONFIG_ENV_FILE = path.join(process.cwd(), "config_env.json");
 async function definirDepot() {
   await git.init();

@@ -139,6 +139,7 @@ Copiez `.env.example` vers `.env` (ou définissez ces variables chez votre hébe
 | `DASHBOARD_PASSWORD` | *(vide = désactivé)* | Mot de passe de l'application KAIRO Control `/app` (12 caractères min.) |
 | `TRUST_PROXY` | `false` | `true` uniquement derrière un reverse-proxy |
 | `REPO_URL` | ce dépôt | Dépôt utilisé par `.update` et `.repo` |
+| `DATA_DIR` | dossier du bot | Disque persistant (session, base, réglages). Sur Railway, le volume est détecté automatiquement. |
 | `SUPPORT_LINKS` | *(vide)* | Liens affichés par `.support`, séparés par des virgules |
 | `BACKUP_INTERVAL_H` | `24` | Sauvegarde automatique (0 = désactivée) |
 | `TZ` | | Fuseau horaire des rappels, ex. `Africa/Porto-Novo` |
@@ -159,6 +160,21 @@ npm install
 npm run check                          # vérifie que tous les modules se chargent
 npm start
 ```
+
+### 🚄 Sur Railway, gratuit et sans carte bancaire (depuis un téléphone)
+Le forfait gratuit de Railway ne demande aucune carte et offre 5 $ d'utilisation par mois, ce qui suffit pour le bot. Le fichier `railway.json` est déjà prêt.
+1. Sur [railway.com](https://railway.com), connectez-vous avec GitHub.
+2. Allez dans **New Project → Deploy from GitHub repo → OVL-MD-V2**.
+3. Dans **Variables**, ajoutez :
+   - `NUMERO_OWNER` (ex. `22990000000`) ;
+   - `DASHBOARD_PASSWORD` (16 caractères ou plus) ;
+   - `TRUST_PROXY=true` ;
+   - facultatif : `NOM_OWNER`, `ANTHROPIC_API_KEY`.
+4. Clic droit sur le service → **Attach Volume**, chemin `/data`. La session WhatsApp, la base et les réglages y sont conservés.
+5. Allez dans **Settings → Networking → Generate Domain**.
+6. Ouvrez `https://<votre-domaine>.up.railway.app/app` et récupérez le code d'appairage.
+
+Ne cliquez jamais sur « Upgrade » : c'est l'offre payante. Si le crédit gratuit du mois est épuisé, le bot s'arrête jusqu'au mois suivant, sans aucun prélèvement.
 
 ### ⭐ Sur un VPS en une commande (recommandé)
 Sur un serveur Ubuntu/Debian tout neuf :

@@ -23,7 +23,7 @@ async function get_session(_0x520b34) {
   }
 }
 async function restaureAuth(_0x410ad3, _0x7d2400, _0x4402dc) {
-  const _0x3b1a7c = path.join(__dirname, "../auth");
+  const _0x3b1a7c = path.join(require("../lib/donnees").DOSSIER, "auth");
   if (!fs.existsSync(_0x3b1a7c)) {
     fs.mkdirSync(_0x3b1a7c, {
       recursive: true

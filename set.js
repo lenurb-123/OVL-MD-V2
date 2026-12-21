@@ -1,5 +1,8 @@
 const dotenv = require("dotenv");
 dotenv.config({ override: true });
+// Réglages modifiés depuis l'application, conservés sur le disque persistant (ex. volume Railway).
+const { FICHIER_ENV, persistant } = require("./lib/donnees");
+if (persistant) dotenv.config({ path: FICHIER_ENV, override: true });
 
 const bool = (v, def = false) => {
   if (v === undefined || v === "") return def;

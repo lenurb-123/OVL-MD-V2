@@ -45,7 +45,7 @@ const { monterApi } = require("./lib/api");
 const { runtime, journaliser } = require("./lib/runtime");
 
 const MAX_SESSIONS = 30;
-const AUTH_ROOT = path.join(__dirname, "auth");
+const AUTH_ROOT = path.join(require("./lib/donnees").DOSSIER, "auth");
 const sessionsActives = new Set();
 const instancesSessions = new Map();
 const sessionsSupprimees = new Set();
