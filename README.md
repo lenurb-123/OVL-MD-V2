@@ -60,7 +60,7 @@ Servie par le bot lui-même sur **`https://votre-bot/app`** : rien à installer 
 |--------|-----------------------|
 | **Accueil** | État en direct (flux temps réel), code d'appairage copiable, messages/commandes, courbe d'activité sur 60 min, top commandes, historique des coupures |
 | **Groupes** | Liste des groupes ; pour chacun : anti-phishing, mode lent, mots interdits (bottom sheet) |
-| **Commandes** | Les 347 commandes, recherche, filtres par catégorie, nombre d'utilisations |
+| **Commandes** | Les 340 commandes, recherche, filtres par catégorie, nombre d'utilisations |
 | **Activité** | Journal du serveur en direct, rappels programmés (suppression) |
 | **Réglages** | Mode privé/public, préfixe, anti-flood, accès à l'IA, journalisation ; état de sécurité ; sauvegarde, redémarrage |
 
@@ -80,7 +80,7 @@ Ne mettez `TRUST_PROXY=true` que derrière un reverse-proxy : sinon `X-Forwarded
 ### Tests
 ```bash
 npm test          # SSRF, audit, CSP, phishing, filtre, rappels + tests d'intrusion de l'API (auth, CSRF, brute force)
-npm run check     # vérifie que les 347 commandes se chargent
+npm run check     # vérifie que les 340 commandes se chargent
 ```
 La CI GitHub Actions lance les deux à chaque push.
 
@@ -130,7 +130,26 @@ npm run check                          # vérifie que tous les modules se charge
 npm start
 ```
 
-### Sur un VPS (Oracle Cloud Free, Google Cloud e2-micro, Hetzner…)
+### ⭐ Sur un VPS en une commande (recommandé)
+Sur un serveur Ubuntu/Debian tout neuf :
+```bash
+curl -fsSL https://raw.githubusercontent.com/lenurb-123/OVL-MD-V2/main/scripts/installer-vps.sh | sudo bash
+```
+Le script installe Node 20, ffmpeg et Caddy, et lance le bot comme service systemd durci, sous un utilisateur dédié, non root.
+- Il crée le `.env`, avec un mot de passe fort généré pour l'application.
+- Il publie **KAIRO Control en HTTPS** sur votre domaine, ou gratuitement sur `<votre-ip>.sslip.io`.
+- Ouvrez `https://…/app` : le code d'appairage WhatsApp s'y affiche.
+- Relancer le script met le bot à jour.
+
+| Hébergeur | Prix | Remarque |
+|-----------|------|----------|
+| Oracle Cloud *Always Free* (Ampere ARM) | gratuit | Le plus généreux. Carte bancaire demandée pour la vérification. Ouvrir les ports 80/443 dans la *Security List*. |
+| Google Cloud e2-micro (régions US) | gratuit | 1 Go de RAM : suffisant, ffmpeg un peu lent |
+| Hetzner, Contabo, OVH VPS | environ 4–5 €/mois | Le plus simple et stable |
+
+Ces offres sont de vrais serveurs : un bot qui tourne 24 h/24 y est autorisé, contrairement aux PaaS gratuits (Render, Railway…) qui suspendent les comptes.
+
+### Sur un VPS, à la main
 ```bash
 sudo apt update && sudo apt install -y git ffmpeg curl
 curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt install -y nodejs

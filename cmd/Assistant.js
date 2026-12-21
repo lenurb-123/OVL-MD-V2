@@ -7,7 +7,7 @@ ovlcmd({
   classe: "IA",
   react: "🧠",
   desc: "Assistant IA avec mémoire de la conversation. `.ia reset` pour effacer la mémoire.",
-  alias: ["ask", "assistant"]
+  alias: ["ask", "assistant", "ai", "claude"]
 }, async (jid, ovl, { arg, repondre, auteur_Message, prenium_id, texte, msg_Repondu }) => {
   // Par défaut réservé aux propriétaires/sudo : chaque question coûte des crédits API.
   if (config.AI_ACCESS !== "all" && !prenium_id) {

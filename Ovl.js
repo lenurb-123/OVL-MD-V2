@@ -258,13 +258,16 @@ app.use("/app", (req, res, next) => {
 app.get("/admin", (req, res) => res.redirect(301, "/app/"));
 app.get("/health", (req, res) => res.json({ ok: true, connecte: etat.connecte, uptime: Math.round(process.uptime()) }));
 app.get("/", (req, res) => res.redirect(302, "/app/"));
-app.listen(port, () => {
-  console.log("🌐 Serveur HTTP sur le port " + port);
+// HOST=127.0.0.1 derrière un reverse-proxy (Caddy) : le port n'est alors pas joignable depuis Internet.
+const surEcoute = () => {
+  console.log("🌐 Serveur HTTP sur " + (process.env.HOST || "*") + ":" + port);
   if (config.SELF_PING) {
     const url = process.env.PUBLIC_URL || process.env.RENDER_EXTERNAL_URL || "http://localhost:" + port;
     setInterval(() => axios.get(url + "/health").catch(() => {}), 5 * 60 * 1000);
   }
-});
+};
+if (process.env.HOST) app.listen(port, process.env.HOST, surEcoute);
+else app.listen(port, surEcoute);
 
 process.on("uncaughtException", e => console.error("Erreur inattendue :", e));
 process.on("unhandledRejection", e => console.error("Rejection non gérée :", e));
