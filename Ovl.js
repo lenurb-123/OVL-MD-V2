@@ -303,13 +303,16 @@ app.use((req, res, next) => {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "no-referrer"
   });
+  // HSTS : une fois le site vu en HTTPS, le navigateur refuse tout accès en HTTP (anti-SSL-strip).
+  // Uniquement quand la connexion est déjà sécurisée (évite de "verrouiller" un accès local en http).
+  if (req.secure || process.env.NODE_ENV === "production") res.set("Strict-Transport-Security", "max-age=15552000; includeSubDomains");
   next();
 });
 monterApi(app);
 
 // Application mobile KAIRO Control (PWA) : fichiers statiques avec une CSP stricte, sans aucun script inline.
 const CSP_APP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; " +
-  "connect-src 'self'; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+  "connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 app.use("/app", (req, res, next) => {
   res.set({ "Content-Security-Policy": CSP_APP, "Permissions-Policy": "camera=(), microphone=(), geolocation=()", "Cross-Origin-Opener-Policy": "same-origin" });
   next();
