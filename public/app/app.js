@@ -658,6 +658,11 @@ $("#btn-redemarrer").addEventListener("click", async () => {
   try { await api("/actions/redemarrer", { methode: "POST" }); toast("Redémarrage en cours…"); majPill("attente", "Redémarrage"); }
   catch (e) { toast(e.message, "erreur"); }
 });
+$("#btn-reinit-wa").addEventListener("click", async () => {
+  if (!await confirmer("Réinitialiser WhatsApp ?", "La session WhatsApp du bot est effacée. Un nouveau code d'appairage s'affichera sur l'accueil d'ici 30 secondes.", "Réinitialiser")) return;
+  try { await api("/actions/reinitialiser-whatsapp", { methode: "POST" }); toast("Session effacée, redémarrage…"); majPill("attente", "Redémarrage"); setTimeout(() => allerVers("accueil"), 600); }
+  catch (e) { toast(e.message, "erreur"); }
+});
 $("#btn-deconnexion").addEventListener("click", async () => {
   try { await api("/logout", { methode: "POST" }); } catch {}
   csrf = null; dernierEtat = null;

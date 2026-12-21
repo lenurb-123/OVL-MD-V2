@@ -102,6 +102,7 @@ async function startGenericSession({ numero, isPrincipale = false, sessionId = n
       }
     } catch {}
     const { state, saveCreds } = await useMultiFileAuthState(authDir);
+    if (isPrincipale) console.log("🔎 Session : " + (state.creds.registered ? "appairée" : "non appairée") + (state.creds.me?.id ? " · compte " + state.creds.me.id.split(":")[0].split("@")[0].replace(/\d(?=\d{4})/g, "•") : ""));
     const { version } = await fetchLatestBaileysVersion();
     const logger = pino({ level: "silent" });
     const ovl = makeWASocket({
@@ -138,6 +139,14 @@ async function startGenericSession({ numero, isPrincipale = false, sessionId = n
           u.lastDisconnect?.error && "erreur=" + (u.lastDisconnect.error.output?.statusCode || "") + " " + u.lastDisconnect.error.message].filter(Boolean).join(" · "));
       }
       if (garde && (u.qr || u.connection === "open" || u.connection === "close")) { clearTimeout(garde); garde = null; }
+      if (isPrincipale && u.qr && state.creds.registered && !codeDemande) {
+        // Session marquée appairée mais WhatsApp redemande un appairage : elle est invalide.
+        codeDemande = true;
+        console.log("⚠️ Session enregistrée refusée par WhatsApp : effacement et nouvel appairage.");
+        state.creds.registered = false;
+        try { ovl.end(new Error("session invalide")); } catch {}
+        return;
+      }
       if (isPrincipale && u.qr && !codeDemande && !state.creds.registered) {
         codeDemande = true;
         if (!config.NUMERO_OWNER) {
