@@ -41,4 +41,15 @@ module.exports = {
   START_DELAY: Number(process.env.START_DELAY ?? 10),
   // Rate-limit : nombre max de commandes par utilisateur et par minute (0 = illimité).
   CMD_RATE_LIMIT: Number(process.env.CMD_RATE_LIMIT ?? 15),
+
+  // --- Assistant IA (.ia) — nécessite ANTHROPIC_API_KEY ---
+  AI_MODEL: process.env.AI_MODEL || "claude-opus-5-5",
+  AI_EFFORT: process.env.AI_EFFORT || "low", // low | medium | high : plus haut = plus réfléchi mais plus cher
+  AI_ACCESS: process.env.AI_ACCESS || "premium", // "premium" (owner/sudo) ou "all"
+
+  // --- Dashboard web ---
+  DASHBOARD_PASSWORD: process.env.DASHBOARD_PASSWORD || "",
+
+  // --- Modération / sauvegardes ---
+  BACKUP_INTERVAL_H: Number(process.env.BACKUP_INTERVAL_H ?? 24), // 0 = désactivé
 };

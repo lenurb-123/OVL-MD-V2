@@ -35,13 +35,17 @@ const {
   recup_msg
 } = require("./Ovl_events");
 const { getSecondAllSessions } = require("./DataBase/connect");
+const { demarrerPlanificateur } = require("./lib/rappels");
+const { demarrerSauvegardeAuto } = require("./lib/sauvegarde");
+const { stats } = require("./lib/stats");
+const { monterDashboard } = require("./lib/dashboard");
 
 const MAX_SESSIONS = 30;
 const AUTH_ROOT = path.join(__dirname, "auth");
 const sessionsActives = new Set();
 const instancesSessions = new Map();
 const sessionsSupprimees = new Set();
-const etat = { pairingCode: null, connecte: false, demarrage: Date.now() };
+const etat = stats; // état partagé avec le dashboard
 
 // Filtre le bruit de libsignal/baileys dans la console.
 const bruit = ["Closing", "Removing old", "Decrypted", "Session error", "Failed to decrypt"];
@@ -115,11 +119,31 @@ async function startGenericSession({ numero, isPrincipale = false, sessionId = n
           }
         }
       }
-      if (u.connection === "open") {
+      if (isPrincipale && u.connection === "open") {
         etat.connecte = true;
         etat.pairingCode = null;
+        demarrerPlanificateur(ovl);
+        demarrerSauvegardeAuto(ovl);
+        // Alerte au propriétaire si la coupure a duré plus de 2 minutes.
+        const coupure = etat.deconnexions[etat.deconnexions.length - 1];
+        if (coupure && !coupure.fin) {
+          coupure.fin = Date.now();
+          const minutes = Math.round((coupure.fin - coupure.debut) / 60000);
+          if (minutes >= 2 && config.NUMERO_OWNER) {
+            ovl.sendMessage(config.NUMERO_OWNER + "@s.whatsapp.net", {
+              text: "⚠️ *Alerte* : le bot a été déconnecté pendant " + minutes + " min (code " + coupure.code + "). Il est de nouveau en ligne ✅"
+            }).catch(() => {});
+          }
+        }
       }
-      if (u.connection === "close") etat.connecte = false;
+      if (isPrincipale && u.connection === "close") {
+        etat.connecte = false;
+        const derniere = etat.deconnexions[etat.deconnexions.length - 1];
+        if (!derniere || derniere.fin) {
+          etat.deconnexions.push({ debut: Date.now(), fin: null, code: u.lastDisconnect?.error?.output?.statusCode });
+          if (etat.deconnexions.length > 50) etat.deconnexions.shift();
+        }
+      }
       return connection_update(
         u,
         ovl,
@@ -201,6 +225,8 @@ const express = require("express");
 const app = express();
 const port = process.env.PORT || 3000;
 app.disable("x-powered-by");
+// À n'activer que derrière un reverse-proxy (Render, Koyeb, Nginx...) : sinon X-Forwarded-For est falsifiable.
+if (process.env.TRUST_PROXY === "true") app.set("trust proxy", 1);
 app.use((req, res, next) => {
   res.set({
     "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
@@ -210,6 +236,7 @@ app.use((req, res, next) => {
   });
   next();
 });
+monterDashboard(app);
 app.get("/health", (req, res) => res.json({ ok: true, connecte: etat.connecte, uptime: Math.round(process.uptime()) }));
 app.get("/", (req, res) => {
   res.type("html").send(`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OVL-MD-V2</title>

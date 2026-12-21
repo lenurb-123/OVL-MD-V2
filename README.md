@@ -30,6 +30,39 @@ L'ensemble du code d'origine était **obfusqué**. Il a été désobfusqué puis
 
 ---
 
+## ✨ Nouvelles fonctionnalités
+
+| Commande | Description |
+|----------|-------------|
+| `.audit <site>` | Audit **passif** des en-têtes de sécurité : CSP (unsafe-inline, wildcards, base-uri…), HSTS, clickjacking, nosniff, Referrer-Policy, CORS, cookies (Secure/HttpOnly/SameSite), divulgation de versions. Note de A à F. |
+| `.ssl <site>` | Certificat TLS : validité, émetteur, jours restants, protocole négocié, domaines couverts |
+| `.dns <domaine>` | A/AAAA/MX/NS + sécurité e-mail : SPF, DMARC, CAA |
+| `.checklien <lien>` | Analyse heuristique d'un lien suspect **sans l'ouvrir** |
+| `.ia <question>` | Assistant IA (API Anthropic) avec mémoire par conversation ; `.ia reset` pour effacer |
+| `.rappel <quand> <texte>` | Rappels persistants : `10m`, `2h`, `1j`, `à 18h`, `18h30`, `25/12 9h` ; `.rappels`, `.delrappel <id>` |
+| `.filtre add/del/list/clear` | Mots interdits, résiste au leet speak (`c0nn4rd`), aux accents et aux séparateurs |
+| `.antiphishing on/off` | Supprime les liens d'arnaque : faux domaines MTN/WhatsApp/PayPal, punycode, IP, demandes de code… |
+| `.slowmode <sec>/off` | Mode lent par membre (admins exemptés) |
+| `.backup` | Sauvegarde de la base envoyée en privé (sans les clés de session) ; automatique toutes les 24 h |
+| `/admin` | Dashboard web protégé : état, code d'appairage, statistiques, coupures |
+| — | Alerte au propriétaire après une coupure de plus de 2 min |
+
+Les commandes de sécurité sont protégées contre le **SSRF** : IP internes, métadonnées cloud (`169.254.169.254`), IP décimales/hexadécimales, IPv6 encapsulée, DNS rebinding.
+Elles ne servent qu'à des audits **autorisés** (vos sites ou avec permission écrite).
+
+### Sécurité du dashboard
+Anti-brute-force (5 essais puis blocage de 15 min), comparaison en temps constant, cookie `HttpOnly`/`SameSite=Strict`/`Secure`, jeton CSRF, vérification de `Origin`, CSP avec nonce, sorties échappées.
+Ne mettez `TRUST_PROXY=true` que derrière un reverse-proxy : sinon `X-Forwarded-For` devient falsifiable et l'anti-brute-force contournable.
+
+### Tests
+```bash
+npm test          # tests unitaires (SSRF, audit, CSP, phishing, filtre, rappels, XSS)
+npm run check     # vérifie que les 347 commandes se chargent
+```
+La CI GitHub Actions lance les deux à chaque push.
+
+---
+
 ## ⚙️ Configuration
 
 Copiez `.env.example` vers `.env` (ou définissez ces variables chez votre hébergeur) :
@@ -47,6 +80,13 @@ Copiez `.env.example` vers `.env` (ou définissez ces variables chez votre hébe
 | `LOG_MESSAGES` | `false` | Affiche le contenu des messages dans les logs |
 | `SELF_PING` | `false` | Ping périodique pour éviter la mise en veille |
 | `CMD_RATE_LIMIT` | `15` | Nombre max de commandes par minute et par utilisateur (0 = illimité) |
+| `ANTHROPIC_API_KEY` | | Clé API pour `.ia` (console.anthropic.com) |
+| `AI_MODEL` / `AI_EFFORT` | `claude-opus-5-5` / `low` | Modèle et niveau de réflexion de l'assistant |
+| `AI_ACCESS` | `premium` | `premium` (owner/sudo) ou `all` : chaque question est facturée |
+| `DASHBOARD_PASSWORD` | *(vide = désactivé)* | Mot de passe de `/admin` (12 caractères min.) |
+| `TRUST_PROXY` | `false` | `true` uniquement derrière un reverse-proxy |
+| `BACKUP_INTERVAL_H` | `24` | Sauvegarde automatique (0 = désactivée) |
+| `TZ` | | Fuseau horaire des rappels, ex. `Africa/Porto-Novo` |
 
 ### Première connexion
 1. Démarrez le bot, puis ouvrez les logs.
