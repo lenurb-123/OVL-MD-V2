@@ -24,6 +24,7 @@
   <svg class="sprite" aria-hidden="true">
     <symbol id="i-accueil" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></symbol>
     <symbol id="i-auto" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></symbol>
+    <symbol id="i-empreinte" viewBox="0 0 24 24"><path d="M6.8 5.6A8.5 8.5 0 0 1 20 12.5v1.2M4 9.6a8.4 8.4 0 0 0-.5 2.9v2.2"/><path d="M8 19.6c.8-1.7 1.2-3.6 1.2-5.6V12a2.8 2.8 0 0 1 5.6 0v1.4"/><path d="M12 12.4V14c0 3-.8 5.6-2.3 7.6M14.8 16.6a19 19 0 0 1-1.3 4.9M17.4 17.6c.4-1.2.6-2.5.6-3.9V12a6 6 0 0 0-9.6-4.8M6.1 10.3A6 6 0 0 0 6 12v2c0 1.5-.3 3-.9 4.3"/></symbol>
     <symbol id="i-groupes" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="16.8" cy="8" r="2.4"/><path d="M15.5 13.4c2.4.1 4.3 1.7 5 4.6"/></symbol>
     <symbol id="i-commandes" viewBox="0 0 24 24"><path d="m5 8 4 4-4 4M11 17h8"/></symbol>
     <symbol id="i-activite" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4"/></symbol>
@@ -53,6 +54,10 @@
         <button class="btn btn-accent" type="submit"><span>Déverrouiller</span></button>
         <p id="login-erreur" class="login-erreur" role="alert"></p>
       </form>
+      <button id="btn-empreinte" class="btn-empreinte" type="button" hidden>
+        <span class="empreinte-halo" aria-hidden="true"><svg><use href="#i-empreinte"/></svg></span>
+        <span>Déverrouiller avec l'empreinte</span>
+      </button>
       <p class="mention">Connexion chiffrée · session de 12 h · 5 essais max</p>
     </div>
   </section>
@@ -319,6 +324,15 @@
           <div class="reglage">
             <div><p class="r-titre">Journaliser les messages</p><p class="r-desc">Désactivé = meilleure confidentialité</p></div>
             <button id="sw-logs" class="switch" type="button" role="switch" aria-checked="false"><span></span></button>
+          </div>
+        </div>
+
+        <h3 class="titre-section"><svg class="ico-titre"><use href="#i-empreinte"/></svg>Empreinte digitale</h3>
+        <div class="carte groupe-reglages">
+          <div class="reglage reglage-colonne">
+            <div><p class="r-titre">Ouvrir l'application avec l'empreinte</p><p id="empreinte-desc" class="r-desc">Plus besoin de taper le mot de passe sur ce téléphone. L'empreinte reste dans le téléphone : le serveur ne la voit jamais.</p></div>
+            <ul id="liste-appareils" class="cmd-vues"></ul>
+            <button id="btn-activer-empreinte" class="btn btn-accent btn-plein" type="button">Activer l'empreinte sur ce téléphone</button>
           </div>
         </div>
 

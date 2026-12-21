@@ -82,7 +82,8 @@ function afficherLogin() {
   fermerFlux();
   $("#ecran-app").hidden = true;
   $("#ecran-login").hidden = false;
-  setTimeout(() => $("#mdp").focus(), 300);
+  setTimeout(() => { if ($("#btn-empreinte").hidden) $("#mdp").focus(); }, 300);
+  fetch("/api/session", { credentials: "same-origin" }).then(r => r.json()).then(s => { $("#btn-empreinte").hidden = !(s.empreinte && webauthnDispo()); }).catch(() => {});
 }
 
 async function afficherApp() {
@@ -939,6 +940,7 @@ async function patch(corps, message) {
 }
 
 async function chargerReglages() {
+  chargerAppareils();
   try {
     reglages = await api("/reglages");
     remplirReglages();
@@ -1024,6 +1026,95 @@ $("#btn-deconnexion").addEventListener("click", async () => {
   transition(afficherLogin);
 });
 
+// ---------------------------------------------------------------- Empreinte digitale (WebAuthn)
+const versBuf = s => { const b = atob(s.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(s.length / 4) * 4, "=")); return Uint8Array.from(b, c => c.charCodeAt(0)).buffer; };
+const versB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const webauthnDispo = () => Boolean(window.PublicKeyCredential && navigator.credentials);
+
+async function empreintePossible() {
+  if (!webauthnDispo()) return false;
+  try { return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); } catch { return false; }
+}
+
+function messageWebauthn(e) {
+  if (e?.name === "NotAllowedError") return "Empreinte annulée ou délai dépassé";
+  if (e?.name === "InvalidStateError") return "Ce téléphone est déjà enregistré";
+  if (e?.name === "SecurityError") return "Empreinte impossible ici : ouvrez l'application depuis son adresse https";
+  return e?.message || "Empreinte indisponible";
+}
+
+async function connexionEmpreinte(auto = false) {
+  const btn = $("#btn-empreinte"), err = $("#login-erreur");
+  err.textContent = "";
+  btn.classList.add("scan");
+  try {
+    const { id, options: o } = await api("/empreinte/options", { methode: "POST", corps: {} });
+    const cred = await navigator.credentials.get({ publicKey: {
+      challenge: versBuf(o.challenge), rpId: o.rpId, timeout: o.timeout, userVerification: o.userVerification,
+      allowCredentials: (o.allowCredentials || []).map(c => ({ type: "public-key", id: versBuf(c.id), transports: c.transports }))
+    } });
+    const r = cred.response;
+    const res = await api("/empreinte/connexion", { methode: "POST", corps: { id, reponse: {
+      id: cred.id, rawId: versB64(cred.rawId), type: cred.type, clientExtensionResults: cred.getClientExtensionResults?.() || {},
+      authenticatorAttachment: cred.authenticatorAttachment || undefined,
+      response: { clientDataJSON: versB64(r.clientDataJSON), authenticatorData: versB64(r.authenticatorData), signature: versB64(r.signature), userHandle: r.userHandle ? versB64(r.userHandle) : undefined }
+    } } });
+    csrf = res.csrf;
+    vibrer([12, 40, 18]);
+    btn.classList.add("ok");
+    setTimeout(() => transition(() => afficherApp()), moinsDeMouvement ? 0 : 380);
+  } catch (e) {
+    if (!(auto && e?.name === "NotAllowedError")) err.textContent = messageWebauthn(e);
+    vibrer([40, 50, 40]);
+  } finally {
+    setTimeout(() => btn.classList.remove("scan", "ok"), 600);
+  }
+}
+$("#btn-empreinte").addEventListener("click", () => connexionEmpreinte());
+
+async function chargerAppareils() {
+  const ul = $("#liste-appareils"), btn = $("#btn-activer-empreinte");
+  const possible = await empreintePossible();
+  btn.disabled = !possible;
+  if (!possible) $("#empreinte-desc").textContent = "Ce navigateur ou ce téléphone ne propose pas le déverrouillage biométrique (ou aucune empreinte n'est enregistrée dans les réglages du téléphone).";
+  try {
+    const liste = await api("/empreinte/appareils");
+    vider(ul);
+    liste.forEach(a => {
+      const x = document.createElement("button");
+      x.type = "button"; x.className = "btn btn-secondaire btn-petit"; x.textContent = "Retirer";
+      x.onclick = async () => {
+        if (!await confirmer("Retirer cet appareil ?", "« " + a.nom + " » ne pourra plus ouvrir l'application par empreinte. Le mot de passe restera nécessaire.", "Retirer")) return;
+        try { await api("/empreinte/appareils/" + encodeURIComponent(a.id), { methode: "DELETE" }); toast("Appareil retiré"); chargerAppareils(); }
+        catch (e) { toast(e.message, "erreur"); }
+      };
+      ul.append(lignePastille("🔐 " + a.nom, "ajouté le " + dateCourte(a.cree) + (a.utilise ? " · dernière ouverture " + dateCourte(a.utilise) : " · jamais utilisé"), x));
+    });
+    if (possible) btn.textContent = liste.length ? "Ajouter ce téléphone" : "Activer l'empreinte sur ce téléphone";
+  } catch {}
+}
+
+$("#btn-activer-empreinte").addEventListener("click", e => avecChargement(e.currentTarget, async () => {
+  try {
+    const { id, options: o } = await api("/empreinte/inscription/options", { methode: "POST", corps: {} });
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: versBuf(o.challenge), rp: o.rp, timeout: o.timeout, attestation: o.attestation,
+      user: { id: versBuf(o.user.id), name: o.user.name, displayName: o.user.displayName },
+      pubKeyCredParams: o.pubKeyCredParams, authenticatorSelection: o.authenticatorSelection,
+      excludeCredentials: (o.excludeCredentials || []).map(c => ({ type: "public-key", id: versBuf(c.id), transports: c.transports }))
+    } });
+    const r = cred.response;
+    await api("/empreinte/inscription", { methode: "POST", corps: { id, reponse: {
+      id: cred.id, rawId: versB64(cred.rawId), type: cred.type, clientExtensionResults: cred.getClientExtensionResults?.() || {},
+      authenticatorAttachment: cred.authenticatorAttachment || undefined,
+      response: { clientDataJSON: versB64(r.clientDataJSON), attestationObject: versB64(r.attestationObject), transports: r.getTransports?.() || [] }
+    } } });
+    vibrer([12, 40, 18]);
+    toast("Empreinte activée : la prochaine fois, posez simplement votre doigt");
+    chargerAppareils();
+  } catch (ex) { toast(messageWebauthn(ex), "erreur"); }
+}));
+
 // ---------------------------------------------------------------- Démarrage
 (async () => {
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
@@ -1035,7 +1126,14 @@ $("#btn-deconnexion").addEventListener("click", async () => {
       $("#form-login button").disabled = true;
       return;
     }
-    if (s.connecte) { csrf = s.csrf; afficherApp(); } else afficherLogin();
+    if (s.connecte) { csrf = s.csrf; afficherApp(); }
+    else {
+      afficherLogin();
+      if (s.empreinte && webauthnDispo()) {
+        $("#btn-empreinte").hidden = false;
+        connexionEmpreinte(true); // propose l'empreinte tout de suite ; le bouton reste là si on annule
+      }
+    }
   } catch { afficherLogin(); }
   const h = location.hash.slice(1);
   if (ORDRE.includes(h) && h !== "accueil") allerVers(h);
