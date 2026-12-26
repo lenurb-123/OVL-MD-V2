@@ -34,6 +34,7 @@ const {
 } = require("@whiskeysockets/baileys");
 const evt = require("../lib/ovlcmd");
 const { compterMessage, compterCommande } = require("../lib/stats");
+const { estEvenement, noterSuppression } = require("../lib/statuts");
 const config = require("../set");
 const {
   get_stick_cmd
@@ -95,6 +96,7 @@ async function message_upsert(_0x25bbcb, _0x4802aa) {
     }
     addMessage(_0x315eed.key.id, _0x315eed);
     require("../lib/vuesUniques").memoriser(_0x315eed);
+    noterSuppression(_0x315eed);
     compterMessage();
     const _0x199a38 = getContentType(_0x315eed.message);
     const _0x26c11c = {
@@ -260,8 +262,11 @@ async function message_upsert(_0x25bbcb, _0x4802aa) {
     antilink(_0x4802aa, _0x1c4748, _0x315eed, _0x26c11c, _0x230272, _0x4ba444, _0xfa3539, _0x5cab86);
     antibot(_0x4802aa, _0x1c4748, _0x315eed, _0x230272, _0x4ba444, _0xfa3539, _0x5cab86);
     antispam(_0x4802aa, _0x1c4748, _0x315eed, _0x5cab86, _0x230272, _0x4ba444, _0xfa3539);
-    autoread_msg(_0x4802aa, _0x315eed.key);
-    autoreact_msg(_0x4802aa, _0x315eed, _0x1c4748);
+    // Les statuts ont leurs propres réglages (vue, like, délai, filtre) : pas de lecture ni réaction « messages » dessus.
+    if (_0x315eed.key.remoteJid !== "status@broadcast") {
+      autoread_msg(_0x4802aa, _0x315eed.key);
+      if (!estEvenement(_0x315eed)) autoreact_msg(_0x4802aa, _0x315eed, _0x1c4748);
+    }
     for (const _0x5d9544 of evt.func) {
       try {
         await _0x5d9544.fonction(_0x1c4748, _0x4802aa, _0x4bce85);

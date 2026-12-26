@@ -1,4 +1,5 @@
 const { emojiLike, statutAutorise, delaiLikeMs } = require("../../lib/automatisations");
+const { estNouveauStatut, estSupprime } = require("../../lib/statuts");
 
 // Like automatique des statuts : emoji (ou tirage parmi plusieurs), filtre de contacts et
 // délai avant le like, tous réglables depuis l'application KAIRO Control ou la commande .likestatus.
@@ -17,7 +18,7 @@ function liker(ovl, key, auteur, moi, emoji) {
 
 async function like_status(ovl, ms, jid, moi, auteur) {
   try {
-    if (ms.key.remoteJid !== "status@broadcast" || ms.key.fromMe) return;
+    if (!estNouveauStatut(ms)) return; // ignore suppressions, modifications et réactions
     const emoji = await emojiLike();
     if (!emoji || !(await statutAutorise(ms))) return;
 
@@ -30,6 +31,7 @@ async function like_status(ovl, ms, jid, moi, auteur) {
     const minuteur = setTimeout(async () => {
       enAttente--;
       try {
+        if (estSupprime(key.id)) return; // statut supprimé pendant l'attente
         // On relit le réglage à l'échéance : si le like a été désactivé entre-temps, on n'aime plus,
         // et on reprend un emoji frais (tirage au hasard si plusieurs sont choisis).
         const emojiActuel = await emojiLike();
